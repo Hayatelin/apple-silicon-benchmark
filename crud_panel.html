@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apple Silicon Benchmark — CRUD 管理面板</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ── CSS 變數 ─────────────────────────────────────────── */
+:root {
+  --bg:       #0f0f14;
+  --bg2:      #16161f;
+  --bg3:      #1e1e2a;
+  --border:   #2a2a3a;
+  --border2:  #3a3a50;
+  --text:     #e2e2f0;
+  --text2:    #9090b0;
+  --ac1:      #7c3aed;
+  --ac2:      #6d28d9;
+  --ac3:      #4f46e5;
+  --blue:     #3b82f6;
+  --green:    #22c55e;
+  --red:      #ef4444;
+  --yellow:   #f59e0b;
+  --orange:   #f97316;
+
+  /* 晶片類型顏色 */
+  --base:    #6366f1;
+  --pro:     #818cf8;
+  --mx:      #a78bfa;
+  --ul:      #c4b5fd;
+  --mob:     #f472b6;
+  --m5:      #ec4899;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── 頂部導覽列 ───────────────────────────────────────── */
+.topbar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.topbar-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  margin-right: 8px;
+}
+
+.topbar-title span {
+  color: var(--ac1);
+  font-family: 'Space Mono', monospace;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 180px;
+  max-width: 300px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  transition: border-color .15s;
+}
+.search-box::placeholder { color: var(--text2); }
+.search-box:focus { border-color: var(--ac1); }
+
+.filter-select {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+}
+.filter-select:focus { border-color: var(--ac1); }
+
+.btn {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: opacity .15s, transform .1s;
+  white-space: nowrap;
+}
+.btn:hover { opacity: .85; }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--ac1); color: #fff; }
+.btn-success { background: var(--green); color: #fff; }
+.btn-danger  { background: var(--red);   color: #fff; }
+.btn-neutral { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+.btn-icon    { padding: 5px 8px; font-size: 14px; }
+
+.topbar-status {
+  font-size: 12px;
+  color: var(--text2);
+  font-family: 'Space Mono', monospace;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* ── 主體三欄佈局 ─────────────────────────────────────── */
+.main-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── 左欄：晶片列表 ───────────────────────────────────── */
+.list-panel {
+  width: 380px;
+  min-width: 280px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.list-header {
+  padding: 8px 12px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sort-btn {
+  background: none;
+  border: none;
+  color: var(--text2);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 3px 7px;
+  border-radius: 4px;
+  transition: background .15s, color .15s;
+}
+.sort-btn:hover  { background: var(--bg3); color: var(--text); }
+.sort-btn.active { background: var(--ac1); color: #fff; }
+
+.list-scroll {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border2) transparent;
+}
+
+.chip-item {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: background .1s;
+}
+.chip-item:hover   { background: var(--bg3); }
+.chip-item.active  { background: rgba(124,58,237,.18); border-left: 3px solid var(--ac1); }
+.chip-item.active .chip-name { color: #c4b5fd; }
+
+.type-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: .3px;
+  flex-shrink: 0;
+  font-family: 'Space Mono', monospace;
+}
+
+.chip-name {
+  font-size: 13px;
+  font-weight: 500;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip-gen {
+  font-size: 11px;
+  color: var(--text2);
+  font-family: 'Space Mono', monospace;
+  flex-shrink: 0;
+}
+
+.chip-sc {
+  font-size: 12px;
+  font-family: 'Space Mono', monospace;
+  color: var(--yellow);
+  flex-shrink: 0;
+  min-width: 40px;
+  text-align: right;
+}
+
+.chip-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.chip-item:hover .chip-actions { opacity: 1; }
+
+/* 分頁控制 */
+.pagination {
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  background: var(--bg2);
+  font-size: 12px;
+  color: var(--text2);
+}
+.page-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.page-btn:disabled { opacity: .4; cursor: default; }
+.page-info { flex: 1; text-align: center; }
+
+/* ── 右欄：編輯面板 ───────────────────────────────────── */
+.edit-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.edit-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text2);
+  gap: 12px;
+}
+.edit-placeholder-icon { font-size: 48px; opacity: .4; }
+.edit-placeholder-text { font-size: 14px; }
+
+.edit-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.edit-header {
+  padding: 12px 16px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.edit-chip-name {
+  font-size: 16px;
+  font-weight: 700;
+  flex: 1;
+  color: var(--text);
+}
+
+.edit-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border2) transparent;
+}
+
+/* 表單區塊 */
+.form-section {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.form-section-title {
+  padding: 8px 12px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ac1);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.form-grid {
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-row.with-conf {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: end;
+}
+.form-row.with-conf .form-label { grid-column: 1 / -1; }
+
+.form-label {
+  font-size: 11px;
+  color: var(--text2);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tooltip-icon {
+  cursor: help;
+  color: var(--text2);
+  font-size: 11px;
+  border: 1px solid var(--border2);
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  position: relative;
+}
+.tooltip-icon:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 20px;
+  top: -4px;
+  background: #1e1e35;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 11px;
+  color: var(--text);
+  white-space: nowrap;
+  z-index: 100;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,.5);
+}
+
+.form-input {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 6px 9px;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  transition: border-color .15s;
+  width: 100%;
+  font-family: 'Space Mono', monospace;
+}
+.form-input:focus  { border-color: var(--ac1); }
+.form-input.error  { border-color: var(--red); }
+
+.conf-select {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 6px 4px;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+  min-width: 52px;
+}
+.conf-select:focus { border-color: var(--ac1); }
+
+/* 底部操作列 */
+.edit-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* ── JSON 預覽 ────────────────────────────────────────── */
+.preview-panel {
+  width: 300px;
+  min-width: 220px;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.preview-header {
+  padding: 8px 12px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  flex-shrink: 0;
+}
+
+.preview-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border2) transparent;
+}
+
+.preview-code {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--text);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.preview-key   { color: #93c5fd; }
+.preview-str   { color: #86efac; }
+.preview-num   { color: #fcd34d; }
+.preview-null  { color: var(--text2); }
+.preview-bool  { color: #f9a8d4; }
+
+/* ── Modal 對話框 ─────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 16px;
+}
+.modal-overlay.hidden { display: none; }
+
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  width: min(700px, 100%);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0,0,0,.7);
+}
+
+.modal-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.modal-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text2);
+  font-size: 18px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.modal-close:hover { background: var(--bg3); color: var(--text); }
+
+.modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border2) transparent;
+}
+
+.modal-footer {
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+/* ── 確認對話框 ───────────────────────────────────────── */
+.confirm-modal .modal { max-width: 400px; }
+
+.confirm-msg {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text2);
+  padding: 4px 0;
+}
+
+/* ── Toast 提示 ───────────────────────────────────────── */
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text);
+  box-shadow: 0 8px 24px rgba(0,0,0,.5);
+  animation: toast-in .2s ease;
+  max-width: 320px;
+  pointer-events: auto;
+}
+.toast.success { border-color: var(--green); }
+.toast.error   { border-color: var(--red);   }
+.toast.warning { border-color: var(--yellow); }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── 載入中指示 ───────────────────────────────────────── */
+.loading {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── 伺服器狀態指示 ───────────────────────────────────── */
+.server-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text2);
+}
+.server-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text2);
+  transition: background .3s;
+}
+.server-dot.online  { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.server-dot.offline { background: var(--red); }
+
+/* ── 欄位錯誤訊息 ────────────────────────────────────── */
+.field-error {
+  font-size: 11px;
+  color: var(--red);
+  margin-top: 2px;
+}
+
+/* ── 匯出按鈕群組 ────────────────────────────────────── */
+.export-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* ── 捲軸樣式（Webkit）─────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── 類型顏色 ─────────────────────────────────────────── */
+.type-base    { background: rgba(99,102,241,.2);  color: #818cf8; }
+.type-pro     { background: rgba(129,140,248,.2); color: #a5b4fc; }
+.type-max     { background: rgba(167,139,250,.2); color: #c4b5fd; }
+.type-ultra   { background: rgba(196,181,253,.2); color: #ddd6fe; }
+.type-mobile  { background: rgba(244,114,182,.2); color: #f9a8d4; }
+.type-win-arm { background: rgba(232,121,249,.2); color: #f0abfc; }
+.type-win-intel{ background: rgba(56,189,248,.2); color: #7dd3fc; }
+.type-win-amd { background: rgba(249,115,22,.2);  color: #fb923c; }
+.type-gpu-nvidia{ background: rgba(118,185,0,.2); color: #a3e635; }
+.type-intel   { background: rgba(100,116,139,.2); color: #94a3b8; }
+
+/* 響應式：螢幕太小時隱藏預覽面板 */
+@media (max-width: 900px) {
+  .preview-panel { display: none; }
+}
+@media (max-width: 680px) {
+  .list-panel { width: 260px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── 頂部導覽列 ────────────────────────────────────── -->
+<header class="topbar">
+  <div class="topbar-title">🔬 <span>CRUD</span> 管理面板</div>
+
+  <input type="text" id="searchInput" class="search-box" placeholder="🔍 搜尋晶片名稱…">
+
+  <select id="filterType" class="filter-select">
+    <option value="all">全部類型</option>
+    <option value="base">Base (Apple)</option>
+    <option value="pro">Pro (Apple)</option>
+    <option value="max">Max (Apple)</option>
+    <option value="ultra">Ultra (Apple)</option>
+    <option value="mobile">Mobile</option>
+    <option value="win-arm">Windows ARM</option>
+    <option value="win-intel">Windows Intel</option>
+    <option value="win-amd">Windows AMD</option>
+    <option value="gpu-nvidia">NVIDIA GPU</option>
+    <option value="intel">Intel Mac</option>
+  </select>
+
+  <select id="filterGen" class="filter-select">
+    <option value="all">全部世代</option>
+    <option value="-2">Gen -2 (iPhone A-series)</option>
+    <option value="-1">Gen -1 (Intel Mac)</option>
+    <option value="0">Gen 0 (非 Apple Silicon)</option>
+    <option value="1">M1 世代</option>
+    <option value="2">M2 世代</option>
+    <option value="3">M3 世代</option>
+    <option value="4">M4 世代</option>
+    <option value="5">M5 世代</option>
+  </select>
+
+  <button class="btn btn-primary" onclick="openAddModal()">＋ 新增晶片</button>
+
+  <div class="export-group">
+    <button class="btn btn-neutral" onclick="exportToClipboard()" title="複製 D 陣列到剪貼板">📋 複製 D[]</button>
+    <button class="btn btn-neutral" onclick="syncToServer()" title="透過 API 同步到主檔">⬆ 同步主檔</button>
+  </div>
+
+  <div class="server-indicator">
+    <div class="server-dot" id="serverDot"></div>
+    <span id="serverStatus">連接中…</span>
+  </div>
+
+  <div class="topbar-status" id="statusBar">共 — 顆晶片</div>
+</header>
+
+<!-- ── 主體佈局 ──────────────────────────────────────── -->
+<div class="main-layout">
+
+  <!-- 左欄：晶片列表 -->
+  <aside class="list-panel">
+    <div class="list-header">
+      <span style="font-size:11px;color:var(--text2)">排序：</span>
+      <button class="sort-btn active" data-sort="name"   onclick="setSort('name')">名稱</button>
+      <button class="sort-btn" data-sort="sc"     onclick="setSort('sc')">SC</button>
+      <button class="sort-btn" data-sort="mc"     onclick="setSort('mc')">MC</button>
+      <button class="sort-btn" data-sort="r23mc"  onclick="setSort('r23mc')">R23 MC</button>
+    </div>
+
+    <div class="list-scroll" id="chipList"></div>
+
+    <div class="pagination">
+      <button class="page-btn" id="prevPage" onclick="changePage(-1)">‹ 上頁</button>
+      <span class="page-info" id="pageInfo">— / —</span>
+      <button class="page-btn" id="nextPage" onclick="changePage(1)">下頁 ›</button>
+    </div>
+  </aside>
+
+  <!-- 中央+右側：編輯面板 -->
+  <main class="edit-panel">
+    <!-- 未選擇時的提示 -->
+    <div class="edit-placeholder" id="editPlaceholder">
+      <div class="edit-placeholder-icon">📋</div>
+      <div class="edit-placeholder-text">點選左側晶片開始編輯</div>
+      <div style="font-size:12px;color:var(--text2)">或點「＋ 新增晶片」建立新記錄</div>
+    </div>
+
+    <!-- 編輯表單 -->
+    <div class="edit-content" id="editContent" style="display:none">
+      <div class="edit-header">
+        <div class="edit-chip-name" id="editTitle">—</div>
+        <button class="btn btn-neutral btn-icon" onclick="closeEdit()" title="關閉">✕</button>
+      </div>
+
+      <div class="edit-body" id="editForm">
+        <!-- 由 JS 動態產生 -->
+      </div>
+
+      <div class="edit-footer">
+        <button class="btn btn-success" onclick="saveChip()">💾 儲存</button>
+        <button class="btn btn-neutral" onclick="closeEdit()">取消</button>
+        <button class="btn btn-danger"  onclick="confirmDelete()" style="margin-left:auto">🗑 刪除</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 右欄：JSON 預覽 -->
+  <aside class="preview-panel">
+    <div class="preview-header">即時 JSON 預覽</div>
+    <div class="preview-body">
+      <pre class="preview-code" id="jsonPreview">選擇晶片後顯示</pre>
+    </div>
+  </aside>
+
+</div>
+
+<!-- ── 新增晶片 Modal ─────────────────────────────────── -->
+<div class="modal-overlay hidden" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">＋ 新增晶片</div>
+      <button class="modal-close" onclick="closeAddModal()">✕</button>
+    </div>
+    <div class="modal-body" id="addModalBody">
+      <!-- 由 JS 產生 -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-neutral" onclick="closeAddModal()">取消</button>
+      <button class="btn btn-primary" onclick="submitAdd()">新增晶片</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 刪除確認 Modal ─────────────────────────────────── -->
+<div class="modal-overlay hidden confirm-modal" id="confirmModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <div class="modal-title" style="color:var(--red)">⚠️ 確認刪除</div>
+      <button class="modal-close" onclick="closeConfirm()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-msg" id="confirmMsg">確定要刪除此晶片嗎？此操作會備份後執行。</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-neutral" onclick="closeConfirm()">取消</button>
+      <button class="btn btn-danger"  onclick="executeDelete()">確認刪除</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast 容器 ─────────────────────────────────────── -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ════════════════════════════════════════════════════════
+   全域狀態
+════════════════════════════════════════════════════════ */
+const API_BASE = 'http://localhost:8765';
+const PAGE_SIZE = 20;
+
+let allChips = [];       // 從 API 取得的原始晶片列表（帶 index）
+let filteredChips = [];  // 篩選後的列表
+let currentPage = 0;
+let sortKey = 'name';
+let sortDir = 1;         // 1=升冪 -1=降冪
+let selectedIndex = null;// 目前選取的晶片 index（D陣列 index）
+let serverOnline = false;
+
+/* ════════════════════════════════════════════════════════
+   欄位定義（供表單建構使用）
+════════════════════════════════════════════════════════ */
+const VALID_TYPES = ['base','pro','max','ultra','mobile','win-arm','win-intel','win-amd','gpu-nvidia','intel'];
+const VALID_CONF  = ['✅','★','~','—','n/a'];
+const VALID_LTAG  = ['lx','ls','lf','lo'];
+
+const FIELD_DEFS = {
+  basic: {
+    title: '📋 基本資訊',
+    fields: [
+      { key:'name',  label:'晶片名稱',   type:'text',   required:true,  tip:'唯一識別名稱，如 M5 Pro (18-core)' },
+      { key:'gen',   label:'世代',        type:'number', required:true,  tip:'1=M1, 2=M2, ..., 5=M5; 0=非 Apple Silicon; -1=Intel Mac' },
+      { key:'type',  label:'類型',        type:'select', required:true,  opts:VALID_TYPES, tip:'base/pro/max/ultra=Apple; mobile=手機; win-*=Windows; intel=Intel Mac' },
+      { key:'cpuC',  label:'CPU 核心',    type:'text',   required:true,  tip:'核心配置，如 4P+6E 或 6S+12P' },
+      { key:'gpuC',  label:'GPU 核心數',  type:'number', required:true,  tip:'GPU 核心數量（整數）' },
+      { key:'rel',   label:'發布年',      type:'number', required:true,  tip:'上市年份，如 2025' },
+      { key:'proc',  label:'製程',        type:'text',   required:true,  tip:'製程節點，如 3nm N3P 或 4nm TSMC' },
+      { key:'noGenChart', label:'排除世代圖', type:'checkbox', required:false, tip:'勾選後不在世代比較圖中顯示（非 Apple Silicon 通常勾選）' },
+      { key:'llmEff', label:'LLM 效率係數', type:'number', required:false, tip:'可選，0.0~1.0，代表 LLM 推論效率' },
+    ]
+  },
+  cpu: {
+    title: '⚡ CPU 效能',
+    fields: [
+      { key:'sc',    label:'CB2024 SC', type:'number', conf:'scS',   tip:'Cinebench 2024 單核分數' },
+      { key:'mc',    label:'CB2024 MC', type:'number', conf:'mcS',   tip:'Cinebench 2024 多核分數' },
+      { key:'r23sc', label:'R23 SC',    type:'number', conf:'r23scS',tip:'Cinebench R23 單核分數' },
+      { key:'r23mc', label:'R23 MC',    type:'number', conf:'r23mcS',tip:'Cinebench R23 多核分數' },
+    ]
+  },
+  gpu: {
+    title: '🎮 GPU 效能 (3DMark)',
+    fields: [
+      { key:'snl',   label:'Steel Nomad Lite', type:'number', conf:'snlS',  tip:'3DMark Steel Nomad Lite 分數' },
+      { key:'sb',    label:'Solar Bay',         type:'number', conf:'sbS',   tip:'3DMark Solar Bay 分數（光追）' },
+      { key:'wle',   label:'Wild Life Extreme', type:'number', conf:'wleS',  tip:'3DMark Wild Life Extreme 分數' },
+      { key:'cb24g', label:'CB2024 GPU',         type:'number', conf:'cb24gS',tip:'Cinebench 2024 GPU 分數' },
+    ]
+  },
+  spec: {
+    title: '📊 規格',
+    fields: [
+      { key:'bw',    label:'記憶體頻寬 GB/s', type:'number', required:true,  tip:'記憶體頻寬，Apple Silicon 此數字很關鍵' },
+      { key:'ram',   label:'最大 RAM GB',     type:'number', required:true,  tip:'最大可配置記憶體（GB）' },
+      { key:'tdp',   label:'TDP (W)',          type:'number', required:true,  tip:'熱設計功耗，代表功耗上限' },
+      { key:'trans', label:'電晶體 (B)',       type:'number', required:true,  tip:'電晶體數量（十億）' },
+      { key:'tops',  label:'NE TOPS',          type:'number', required:true,  tip:'Neural Engine 的 TOPS 算力' },
+    ]
+  },
+  llm: {
+    title: '🤖 LLM 推論',
+    fields: [
+      { key:'llm',   label:'LLM tok/s (8B Q4)', type:'number', required:true,  tip:'以 llama.cpp 跑 Llama 3 8B Q4_K_M 的每秒 tokens 速度' },
+      { key:'ltag',  label:'LLM 等級',           type:'select', required:true,  opts:VALID_LTAG, tip:'lx=慢(< 5B), ls=中(14B), lf=快(可跑 32B+), lo=適中(8B)' },
+      { key:'lnote', label:'備註',                type:'text',   required:false, tip:'顯示在表格中的補充說明' },
+    ]
+  }
+};
+
+/* ════════════════════════════════════════════════════════
+   API 工具
+════════════════════════════════════════════════════════ */
+async function apiCall(method, path, body=null) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json' }
+  };
+  if (body !== null) opts.body = JSON.stringify(body);
+  const resp = await fetch(API_BASE + path, opts);
+  const data = await resp.json();
+  if (!resp.ok) {
+    throw new Error(data.detail || `HTTP ${resp.status}`);
+  }
+  return data;
+}
+
+/* ════════════════════════════════════════════════════════
+   伺服器狀態檢查
+════════════════════════════════════════════════════════ */
+async function checkServer() {
+  try {
+    await fetch(API_BASE + '/chips', { method:'GET', signal: AbortSignal.timeout(2000) });
+    serverOnline = true;
+    document.getElementById('serverDot').className = 'server-dot online';
+    document.getElementById('serverStatus').textContent = 'API 連線中';
+  } catch(e) {
+    serverOnline = false;
+    document.getElementById('serverDot').className = 'server-dot offline';
+    document.getElementById('serverStatus').textContent = '伺服器離線';
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   載入晶片資料
+════════════════════════════════════════════════════════ */
+async function loadChips() {
+  if (!serverOnline) {
+    showToast('⚠️ 伺服器未連線，請先啟動 crud_server.py', 'warning');
+    return;
+  }
+  try {
+    const data = await apiCall('GET', '/chips');
+    allChips = data.chips; // 帶 index 的陣列
+    applyFilter();
+    document.getElementById('statusBar').textContent = `共 ${allChips.length} 顆晶片`;
+  } catch(e) {
+    showToast('載入失敗：' + e.message, 'error');
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   篩選與排序
+════════════════════════════════════════════════════════ */
+function applyFilter() {
+  const query = document.getElementById('searchInput').value.trim().toLowerCase();
+  const typeF  = document.getElementById('filterType').value;
+  const genF   = document.getElementById('filterGen').value;
+
+  filteredChips = allChips.filter(c => {
+    if (query && !c.name.toLowerCase().includes(query)) return false;
+    if (typeF !== 'all' && c.type !== typeF) return false;
+    if (genF  !== 'all' && String(c.gen) !== genF) return false;
+    return true;
+  });
+
+  // 排序
+  filteredChips.sort((a, b) => {
+    const av = a[sortKey], bv = b[sortKey];
+    if (av == null && bv == null) return 0;
+    if (av == null) return 1;
+    if (bv == null) return -1;
+    if (typeof av === 'string') return av.localeCompare(bv) * sortDir;
+    return (av - bv) * sortDir;
+  });
+
+  currentPage = 0;
+  renderList();
+}
+
+/* ════════════════════════════════════════════════════════
+   渲染晶片列表
+════════════════════════════════════════════════════════ */
+function renderList() {
+  const container = document.getElementById('chipList');
+  const total  = filteredChips.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  currentPage = Math.min(currentPage, totalPages - 1);
+
+  const start = currentPage * PAGE_SIZE;
+  const pageChips = filteredChips.slice(start, start + PAGE_SIZE);
+
+  container.innerHTML = pageChips.map(c => {
+    const typeClass = 'type-' + c.type.replace('/', '-');
+    const scVal = c.sc != null ? c.sc : '—';
+    const isActive = c.index === selectedIndex;
+    return `
+      <div class="chip-item ${isActive?'active':''}" onclick="selectChip(${c.index})" data-idx="${c.index}">
+        <span class="type-badge ${typeClass}">${c.type}</span>
+        <span class="chip-name" title="${c.name}">${c.name}</span>
+        <span class="chip-gen">M${c.gen >= 1 ? c.gen : c.gen}</span>
+        <span class="chip-sc">${scVal}</span>
+        <div class="chip-actions">
+          <button class="btn btn-icon btn-neutral" title="編輯" onclick="event.stopPropagation();selectChip(${c.index})">✏</button>
+          <button class="btn btn-icon btn-danger"  title="刪除" onclick="event.stopPropagation();confirmDeleteByIndex(${c.index})">🗑</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  // 分頁
+  document.getElementById('pageInfo').textContent = total > 0
+    ? `第 ${currentPage+1} / ${totalPages} 頁（${total} 顆）`
+    : '無符合結果';
+  document.getElementById('prevPage').disabled = currentPage === 0;
+  document.getElementById('nextPage').disabled = currentPage >= totalPages - 1;
+}
+
+function changePage(dir) {
+  currentPage += dir;
+  renderList();
+}
+
+function setSort(key) {
+  if (sortKey === key) { sortDir *= -1; }
+  else { sortKey = key; sortDir = key === 'name' ? 1 : -1; }
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-sort="${key}"]`).classList.add('active');
+  applyFilter();
+}
+
+/* ════════════════════════════════════════════════════════
+   選取晶片（顯示編輯表單）
+════════════════════════════════════════════════════════ */
+function selectChip(idx) {
+  selectedIndex = idx;
+  const chip = allChips.find(c => c.index === idx);
+  if (!chip) return;
+
+  document.getElementById('editPlaceholder').style.display = 'none';
+  document.getElementById('editContent').style.display = 'flex';
+  document.getElementById('editTitle').textContent = chip.name;
+
+  renderEditForm(chip);
+  updateJsonPreview(chip);
+  renderList(); // 更新 active 狀態
+}
+
+function closeEdit() {
+  selectedIndex = null;
+  document.getElementById('editPlaceholder').style.display = 'flex';
+  document.getElementById('editContent').style.display = 'none';
+  document.getElementById('jsonPreview').textContent = '選擇晶片後顯示';
+  renderList();
+}
+
+/* ════════════════════════════════════════════════════════
+   建立表單 HTML
+════════════════════════════════════════════════════════ */
+function buildFormHTML(chip, prefix='edit') {
+  let html = '';
+  for (const [sectionKey, section] of Object.entries(FIELD_DEFS)) {
+    html += `<div class="form-section">
+      <div class="form-section-title">${section.title}</div>
+      <div class="form-grid">`;
+
+    for (const f of section.fields) {
+      const val = chip ? (chip[f.key] !== undefined ? chip[f.key] : '') : '';
+      const confVal = f.conf && chip ? (chip[f.conf] || '—') : '—';
+      const tipHtml = f.tip ? `<i class="tooltip-icon" data-tip="${f.tip}">?</i>` : '';
+
+      if (f.conf) {
+        // 數值 + 可信度標記
+        html += `<div class="form-row with-conf">
+          <label class="form-label">${f.label} ${tipHtml}</label>
+          <input type="number" id="${prefix}_${f.key}" class="form-input"
+            value="${val !== '' && val !== null ? val : ''}"
+            placeholder="null"
+            onchange="onFormChange('${prefix}')">
+          <select class="conf-select" id="${prefix}_${f.conf}" onchange="onFormChange('${prefix}')">
+            ${VALID_CONF.map(c => `<option value="${c}" ${c===confVal?'selected':''}>${c}</option>`).join('')}
+          </select>
+        </div>`;
+      } else if (f.type === 'select') {
+        html += `<div class="form-row">
+          <label class="form-label">${f.label} ${tipHtml}</label>
+          <select id="${prefix}_${f.key}" class="form-input conf-select" onchange="onFormChange('${prefix}')">
+            ${f.opts.map(o => `<option value="${o}" ${o===val?'selected':''}>${o}</option>`).join('')}
+          </select>
+        </div>`;
+      } else if (f.type === 'checkbox') {
+        html += `<div class="form-row">
+          <label class="form-label">${f.label} ${tipHtml}</label>
+          <input type="checkbox" id="${prefix}_${f.key}" ${val?'checked':''}
+            style="width:18px;height:18px;accent-color:var(--ac1);cursor:pointer"
+            onchange="onFormChange('${prefix}')">
+        </div>`;
+      } else {
+        html += `<div class="form-row">
+          <label class="form-label">${f.label}${f.required?' <span style="color:var(--red)">*</span>':''} ${tipHtml}</label>
+          <input type="${f.type}" id="${prefix}_${f.key}" class="form-input"
+            value="${val !== null && val !== undefined ? val : ''}"
+            ${f.required?'required':''}
+            onchange="onFormChange('${prefix}')">
+        </div>`;
+      }
+    }
+
+    html += `</div></div>`;
+  }
+  return html;
+}
+
+function renderEditForm(chip) {
+  document.getElementById('editForm').innerHTML = buildFormHTML(chip, 'edit');
+}
+
+/* ════════════════════════════════════════════════════════
+   表單即時預覽更新
+════════════════════════════════════════════════════════ */
+function onFormChange(prefix) {
+  const chip = collectFormData(prefix);
+  updateJsonPreview(chip);
+  if (prefix === 'edit') {
+    document.getElementById('editTitle').textContent = chip.name || '—';
+  }
+}
+
+function updateJsonPreview(chip) {
+  const preview = document.getElementById('jsonPreview');
+  const lines = [];
+  for (const [k, v] of Object.entries(chip)) {
+    if (k === 'index') continue;
+    let valHtml;
+    if (v === null) valHtml = `<span class="preview-null">null</span>`;
+    else if (typeof v === 'string') valHtml = `<span class="preview-str">"${v.replace(/</g,'&lt;')}"</span>`;
+    else if (typeof v === 'boolean') valHtml = `<span class="preview-bool">${v}</span>`;
+    else valHtml = `<span class="preview-num">${v}</span>`;
+    lines.push(`  <span class="preview-key">${k}</span>: ${valHtml}`);
+  }
+  preview.innerHTML = '{\n' + lines.join(',\n') + '\n}';
+}
+
+/* ════════════════════════════════════════════════════════
+   收集表單資料
+════════════════════════════════════════════════════════ */
+function collectFormData(prefix) {
+  const chip = {};
+  const numFields = new Set([
+    'gen','gpuC','sc','mc','r23sc','r23mc','snl','sb','wle','cb24g',
+    'bw','ram','tdp','trans','tops','rel','llm','llmEff'
+  ]);
+
+  for (const section of Object.values(FIELD_DEFS)) {
+    for (const f of section.fields) {
+      const el = document.getElementById(`${prefix}_${f.key}`);
+      if (!el) continue;
+
+      if (f.type === 'checkbox') {
+        chip[f.key] = el.checked ? true : undefined; // undefined = 不包含此欄位
+      } else {
+        const raw = el.value.trim();
+        if (numFields.has(f.key)) {
+          chip[f.key] = raw === '' ? null : parseFloat(raw);
+        } else {
+          chip[f.key] = raw;
+        }
+      }
+
+      // 可信度欄位
+      if (f.conf) {
+        const confEl = document.getElementById(`${prefix}_${f.conf}`);
+        if (confEl) chip[f.conf] = confEl.value;
+      }
+    }
+  }
+
+  // 清理 undefined 欄位（checkbox 未勾選）
+  for (const k of Object.keys(chip)) {
+    if (chip[k] === undefined) delete chip[k];
+  }
+
+  return chip;
+}
+
+/* ════════════════════════════════════════════════════════
+   儲存編輯
+════════════════════════════════════════════════════════ */
+async function saveChip() {
+  if (selectedIndex === null) return;
+  if (!serverOnline) { showToast('伺服器未連線', 'error'); return; }
+
+  const chip = collectFormData('edit');
+
+  // 必填欄位驗證
+  const required = ['name','gen','type','cpuC','gpuC','bw','ram','proc','tdp','trans','tops','rel','llm'];
+  for (const f of required) {
+    if (!chip[f] && chip[f] !== 0) {
+      showToast(`欄位「${f}」為必填`, 'error');
+      document.getElementById(`edit_${f}`)?.classList.add('error');
+      return;
+    }
+  }
+
+  try {
+    const result = await apiCall('PUT', `/chips/${selectedIndex}`, chip);
+    showToast(`✅ ${result.message}`, 'success');
+    await loadChips();
+    selectChip(selectedIndex);
+  } catch(e) {
+    showToast('儲存失敗：' + e.message, 'error');
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   新增晶片 Modal
+════════════════════════════════════════════════════════ */
+function openAddModal() {
+  document.getElementById('addModalBody').innerHTML = buildFormHTML(null, 'add');
+  document.getElementById('addModal').classList.remove('hidden');
+}
+
+function closeAddModal() {
+  document.getElementById('addModal').classList.add('hidden');
+}
+
+async function submitAdd() {
+  if (!serverOnline) { showToast('伺服器未連線', 'error'); return; }
+
+  const chip = collectFormData('add');
+  const required = ['name','gen','type','cpuC','gpuC','bw','ram','proc','tdp','trans','tops','rel','llm'];
+  for (const f of required) {
+    if (!chip[f] && chip[f] !== 0) {
+      showToast(`欄位「${f}」為必填`, 'error');
+      document.getElementById(`add_${f}`)?.classList.add('error');
+      return;
+    }
+  }
+
+  // 補齊缺少的可信度欄位
+  const confPairs = [
+    ['sc','scS'],['mc','mcS'],['r23sc','r23scS'],['r23mc','r23mcS'],
+    ['snl','snlS'],['sb','sbS'],['wle','wleS'],['cb24g','cb24gS']
+  ];
+  for (const [v, c] of confPairs) {
+    if (chip[v] == null && !chip[c]) chip[c] = '—';
+    if (!chip[c]) chip[c] = '~';
+  }
+
+  try {
+    const result = await apiCall('POST', '/chips', chip);
+    showToast(`✅ ${result.message}`, 'success');
+    closeAddModal();
+    await loadChips();
+  } catch(e) {
+    showToast('新增失敗：' + e.message, 'error');
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   刪除晶片
+════════════════════════════════════════════════════════ */
+let pendingDeleteIndex = null;
+
+function confirmDelete() {
+  if (selectedIndex === null) return;
+  confirmDeleteByIndex(selectedIndex);
+}
+
+function confirmDeleteByIndex(idx) {
+  const chip = allChips.find(c => c.index === idx);
+  if (!chip) return;
+  pendingDeleteIndex = idx;
+  document.getElementById('confirmMsg').textContent =
+    `確定要刪除「${chip.name}」嗎？此操作會先備份 HTML 檔案。`;
+  document.getElementById('confirmModal').classList.remove('hidden');
+}
+
+function closeConfirm() {
+  pendingDeleteIndex = null;
+  document.getElementById('confirmModal').classList.add('hidden');
+}
+
+async function executeDelete() {
+  if (pendingDeleteIndex === null) return;
+  if (!serverOnline) { showToast('伺服器未連線', 'error'); return; }
+
+  const idx = pendingDeleteIndex;
+  closeConfirm();
+
+  try {
+    const result = await apiCall('DELETE', `/chips/${idx}`);
+    showToast(`✅ ${result.message}`, 'success');
+    if (selectedIndex === idx) closeEdit();
+    await loadChips();
+  } catch(e) {
+    showToast('刪除失敗：' + e.message, 'error');
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   匯出 D 陣列
+════════════════════════════════════════════════════════ */
+async function exportToClipboard() {
+  if (!serverOnline) { showToast('伺服器未連線', 'error'); return; }
+  try {
+    const data = await apiCall('GET', '/chips');
+    const chips = data.chips.map(c => {
+      const copy = {...c};
+      delete copy.index;
+      return copy;
+    });
+    const json = 'const D=' + JSON.stringify(chips, null, 1) + ';';
+    await navigator.clipboard.writeText(json);
+    showToast('✅ D 陣列已複製到剪貼板', 'success');
+  } catch(e) {
+    showToast('複製失敗：' + e.message, 'error');
+  }
+}
+
+async function syncToServer() {
+  if (!serverOnline) {
+    showToast('⚠️ 伺服器已連線，資料在每次儲存/新增/刪除時即時同步到主檔', 'warning');
+    return;
+  }
+  showToast('✅ 資料已直接透過 API 即時寫入主檔，無需額外同步', 'success');
+}
+
+/* ════════════════════════════════════════════════════════
+   Toast 通知
+════════════════════════════════════════════════════════ */
+function showToast(msg, type='success') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3500);
+}
+
+/* ════════════════════════════════════════════════════════
+   事件綁定
+════════════════════════════════════════════════════════ */
+document.getElementById('searchInput').addEventListener('input', applyFilter);
+document.getElementById('filterType').addEventListener('change', applyFilter);
+document.getElementById('filterGen').addEventListener('change', applyFilter);
+
+// 點擊 Modal 外部關閉
+document.getElementById('addModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeAddModal();
+});
+document.getElementById('confirmModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeConfirm();
+});
+
+// ESC 關閉 Modal
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeAddModal();
+    closeConfirm();
+  }
+});
+
+/* ════════════════════════════════════════════════════════
+   初始化
+════════════════════════════════════════════════════════ */
+async function init() {
+  await checkServer();
+  await loadChips();
+  // 每 10 秒檢查一次伺服器狀態
+  setInterval(checkServer, 10000);
+}
+
+init();
+</script>
+</body>
+</html>

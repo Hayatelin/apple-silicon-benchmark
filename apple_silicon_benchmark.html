@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apple Silicon 效能全比較 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070f;--sf:#0d0d1a;--sf2:#131320;--bd:#21213a;
+  --ac:#00e5ff;--ac2:#a78bfa;--ac3:#ff6b6b;--tx:#e8e8f0;--mu:#4a4a6a;
+  --base:#c084fc;--pro:#60a5fa;--mx:#34d399;--ul:#fbbf24;--m5:#f472b6;
+  --mob:#fb923c;--intel:#94a3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:'Syne',sans-serif;overflow-x:auto;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")}
+.w{position:relative;z-index:1;padding:32px 20px;max-width:2200px;margin:0 auto}
+
+.eyebrow{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:4px;color:var(--ac);text-transform:uppercase;margin-bottom:7px}
+h1{font-size:clamp(22px,4vw,50px);font-weight:800;line-height:1;margin-bottom:8px;
+  background:linear-gradient(130deg,var(--tx) 0%,var(--ac2) 45%,var(--ac) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hdr-sub{font-family:'Space Mono',monospace;font-size:11px;color:var(--mu);line-height:1.8;margin-bottom:20px}
+.src-row{display:inline-flex;gap:12px;flex-wrap:wrap}
+.sl{font-size:10px;font-family:'Space Mono',monospace}
+.sok{color:#34d399}.sstar{color:#a78bfa}.sest{color:#666}
+
+.winners{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:20px}
+.wcard{border:1px solid var(--bd);border-radius:10px;padding:13px;background:var(--sf);cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.wcard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,currentColor 0%,transparent 60%);opacity:.05;pointer-events:none}
+.wcard:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.wcard-label{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;opacity:.6}
+.wcard-chip{font-size:12px;font-weight:700;margin-bottom:2px;line-height:1.2}
+.wcard-score{font-family:'Space Mono',monospace;font-size:10px;opacity:.7}
+.wcard-icon{font-size:17px;position:absolute;right:10px;top:10px;opacity:.2}
+
+.ctrls{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.legend{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.li{display:flex;align-items:center;gap:5px;font-family:'Space Mono',monospace;font-size:10px;color:var(--mu)}
+.ld{width:6px;height:6px;border-radius:2px}
+.dvd{width:1px;height:18px;background:var(--bd);flex-shrink:0}
+.fb{padding:4px 11px;border-radius:20px;border:1px solid var(--bd);background:transparent;color:var(--mu);font-family:'Space Mono',monospace;font-size:10px;cursor:pointer;transition:all .2s;letter-spacing:1px}
+.fb:hover{border-color:var(--ac);color:var(--ac)}
+.fb.active{background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight:700}
+.compare-count{font-family:'Space Mono',monospace;font-size:10px;color:var(--ac2)}
+.compare-btn{padding:5px 13px;border-radius:6px;border:1px solid var(--ac2);background:rgba(167,139,250,.1);color:var(--ac2);font-family:'Space Mono',monospace;font-size:10px;cursor:pointer;transition:all .2s}
+.compare-btn:hover{background:var(--ac2);color:var(--bg)}
+.compare-btn:disabled{opacity:.3;cursor:default}
+
+.tabs{display:flex;border-bottom:1px solid var(--bd);overflow-x:auto}
+.tab{padding:8px 14px;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--mu);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;text-transform:uppercase;white-space:nowrap}
+.tab:hover{color:var(--tx)}.tab.active{color:var(--ac);border-bottom-color:var(--ac)}
+
+.tw{border:1px solid var(--bd);border-top:none;border-radius:0 0 12px 12px;overflow:auto;background:var(--sf);box-shadow:0 16px 48px rgba(0,0,0,.5);margin-bottom:24px}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--sf2);border-bottom:1px solid var(--bd)}
+th{padding:9px 11px;font-family:'Space Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--mu);text-transform:uppercase;white-space:nowrap;text-align:left;cursor:pointer;user-select:none;transition:color .2s}
+th:hover{color:var(--ac)}.th-s{color:var(--ac)!important}
+.gl{display:block;font-size:7px;opacity:.4;margin-bottom:1px}
+.si{margin-left:2px;opacity:.3;font-size:6px}.th-s .si{opacity:1}
+.gs,.tgs{border-left:1px solid var(--bd)!important}
+tbody tr{border-bottom:1px solid rgba(33,33,58,.5);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(0,229,255,.022)}
+tbody tr.sel-row{background:rgba(167,139,250,.07)!important}
+td{padding:8px 11px;font-size:11px;white-space:nowrap;vertical-align:middle}
+
+.rk1{color:#ffd700!important}.rk2{color:#c0c0c0!important}.rk3{color:#cd7f32!important}
+.chip-cell{display:flex;align-items:center;gap:7px;min-width:185px}
+.cbg{width:4px;height:28px;border-radius:2px;flex-shrink:0}
+.cn{font-weight:600;font-size:11px;display:block;line-height:1.2}
+.cs{font-family:'Space Mono',monospace;font-size:8px;color:var(--mu);display:block;margin-top:2px}
+.tier-b{display:inline-block;padding:0 5px;border-radius:3px;font-family:'Space Mono',monospace;font-size:8px;font-weight:700;margin-left:4px;vertical-align:middle}
+.sel-check{width:14px;height:14px;border-radius:3px;border:1px solid var(--bd);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;font-size:9px}
+.sel-check.chk{background:var(--ac2);border-color:var(--ac2)}
+.bwrap{display:flex;align-items:center;gap:5px;min-width:72px}
+.bb{flex:1;height:6px;border-radius:3px;background:var(--sf2);min-width:33px;overflow:hidden}
+.bf{height:100%;border-radius:3px}
+.bv{font-family:'Space Mono',monospace;font-size:10px;font-weight:700;min-width:40px;text-align:right}
+.ev{opacity:.55}.stag{font-size:8px;margin-left:1px}
+.ram-b{padding:2px 5px;border-radius:3px;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;background:rgba(167,139,250,.1);color:var(--ac2);border:1px solid rgba(167,139,250,.2)}
+.llm-w{font-size:11px;line-height:1.5}
+.lspd{font-family:'Space Mono',monospace;font-size:11px;color:#999}
+.ltag{display:inline-block;padding:1px 5px;border-radius:3px;font-size:9px;font-family:'Space Mono',monospace;margin-top:2px}
+.lf{background:rgba(52,211,153,.12);color:#34d399}.lo{background:rgba(96,165,250,.12);color:#60a5fa}
+.ls{background:rgba(251,191,36,.12);color:#fbbf24}.lx{background:rgba(148,163,184,.1);color:#94a3b8}
+.na-c{color:var(--mu);font-family:'Space Mono',monospace;font-size:10px}
+.bp{padding:2px 5px;border-radius:3px;font-family:'Space Mono',monospace;font-size:9px;font-weight:700}
+.st{font-family:'Space Mono',monospace;font-size:10px}
+/* winner card delta */
+.wcard-delta{font-family:'Space Mono',monospace;font-size:9px;margin-top:4px;padding:2px 6px;border-radius:3px;display:inline-block}
+
+/* Modal */
+#cmp-modal{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);align-items:center;justify-content:center}
+#cmp-modal.show{display:flex}
+.cmp-box{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:24px;width:min(92vw,820px);max-height:90vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.cmp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.cmp-title{font-size:16px;font-weight:700}
+.cmp-close{background:transparent;border:1px solid var(--bd);color:var(--mu);border-radius:5px;padding:4px 9px;cursor:pointer;font-family:'Space Mono',monospace;font-size:11px;transition:all .2s}
+.cmp-close:hover{border-color:var(--ac3);color:var(--ac3)}
+.cmp-names{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:16px;text-align:center}
+.cmp-name{font-weight:700;font-size:14px}
+.cmp-vs{font-family:'Space Mono',monospace;color:var(--mu);font-size:11px}
+.cmp-body{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.radar-wrap{display:flex;justify-content:center}
+.cmp-stats{display:flex;flex-direction:column;gap:5px}
+.stat-row{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--bd)}
+.stat-row:last-child{border-bottom:none}
+.stat-val-l{font-family:'Space Mono',monospace;font-size:11px;text-align:right;font-weight:700}
+.stat-val-r{font-family:'Space Mono',monospace;font-size:11px;text-align:left;font-weight:700}
+.stat-label{font-family:'Space Mono',monospace;font-size:8px;color:var(--mu);text-align:center}
+.win{color:#34d399}.lose{color:var(--mu)}
+
+/* LLM Calc */
+.llm-calc{border:1px solid var(--bd);border-radius:12px;background:var(--sf);padding:20px;margin-bottom:24px}
+.calc-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.calc-title{font-size:14px;font-weight:700}
+.calc-badge{font-family:'Space Mono',monospace;font-size:9px;padding:2px 8px;border-radius:4px;background:rgba(0,229,255,.1);color:var(--ac);border:1px solid rgba(0,229,255,.2)}
+.calc-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.calc-group label{font-family:'Space Mono',monospace;font-size:9px;color:var(--mu);letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:4px}
+.calc-group select,.calc-group input{width:100%;background:var(--sf2);border:1px solid var(--bd);color:var(--tx);border-radius:6px;padding:7px 9px;font-family:'Space Mono',monospace;font-size:11px;outline:none;transition:border-color .2s}
+.calc-group select:focus,.calc-group input:focus{border-color:var(--ac)}
+.calc-group select option{background:var(--sf2)}
+/* ── Horizontal bar list (replaces card grid) ── */
+.llm-list{display:flex;flex-direction:column;gap:3px}
+.llm-sep{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--mu);text-transform:uppercase;padding:8px 0 4px;border-top:1px solid var(--bd);margin-top:6px}
+.llm-pf{padding:4px 10px;border-radius:4px;border:1px solid var(--bd);background:transparent;color:var(--mu);font-family:'Space Mono',monospace;font-size:9px;cursor:pointer;transition:all .15s}
+.llm-pf.active{background:var(--ac2);color:var(--bg);border-color:var(--ac2)}
+/* Speed tier chips */
+.st-ultra{background:#76b90022;color:#76b900;border:1px solid #76b90044;border-radius:4px}
+.st-fast {background:#34d39922;color:#34d399;border:1px solid #34d39944;border-radius:4px}
+.st-ok   {background:#fbbf2422;color:#fbbf24;border:1px solid #fbbf2444;border-radius:4px}
+.st-slow {background:#f9731622;color:#f97316;border:1px solid #f9731644;border-radius:4px}
+.st-bad  {background:#ef444422;color:#ef4444;border:1px solid #ef444444;border-radius:4px}
+/* LLM row new layout */
+.llm-row{display:grid;grid-template-columns:1fr minmax(160px,220px);gap:12px;padding:9px 12px;border-radius:8px;border:1px solid var(--bd);margin-bottom:6px;transition:border-color .15s;cursor:default}
+.llm-row:hover{border-color:var(--ac2)44}
+.llm-row.sweet{border-color:var(--ac2)!important;background:var(--ac2)06!important}
+.llm-row.cant{opacity:.4}
+.llr-left{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.tier-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.llr-info{flex:1;min-width:0}
+.llr-name-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.llr-cname{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.llr-ram-bar-wrap{height:3px;background:var(--sf2);border-radius:2px;overflow:hidden}
+.llr-ram-bar{height:3px;border-radius:2px;transition:width .4s}
+.llr-right{display:flex;flex-direction:column;justify-content:center;gap:5px}
+.llr-spd-wrap{display:flex;align-items:center;gap:6px}
+.llr-bar-wrap{flex:1;height:7px;background:var(--sf2);border-radius:3px;overflow:hidden}
+.llr-bar{height:7px;border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.llr-tok{font-family:'Space Mono',monospace;font-size:13px;font-weight:700;white-space:nowrap;min-width:75px;text-align:right}
+.llr-tier-icon{font-size:14px;flex-shrink:0}
+.llr-meta{font-family:'Space Mono',monospace;font-size:9px;color:var(--mu);white-space:nowrap;text-align:right}
+.sweet-badge{font-size:8px;background:var(--ac2)22;color:var(--ac2);border:1px solid var(--ac2)44;border-radius:3px;padding:1px 5px;white-space:nowrap;font-family:'Space Mono',monospace;flex-shrink:0}
+.moe-badge{font-size:8px;background:rgba(0,229,255,.1);color:var(--ac);border:1px solid rgba(0,229,255,.2);border-radius:3px;padding:0 4px;font-family:'Space Mono',monospace}
+
+/* ── Sticky compare bar ── */
+#sticky-cmp{position:fixed;bottom:0;left:0;right:0;z-index:500;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+#sticky-cmp.show{transform:translateY(0)}
+.scmp-inner{margin:0 auto;max-width:700px;padding:0 20px 12px}
+.scmp-box{background:var(--sf2);border:1px solid var(--bd);border-bottom:none;border-radius:12px 12px 0 0;padding:12px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 -8px 32px rgba(0,0,0,.5)}
+.scmp-chip{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600}
+.scmp-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.scmp-vs{font-family:'Space Mono',monospace;font-size:10px;color:var(--mu)}
+.scmp-spacer{flex:1}
+.scmp-clear{background:transparent;border:1px solid var(--bd);color:var(--mu);border-radius:5px;padding:5px 10px;cursor:pointer;font-family:'Space Mono',monospace;font-size:9px;transition:all .15s}
+.scmp-clear:hover{border-color:var(--ac3);color:var(--ac3)}
+.scmp-go{background:var(--ac2);color:var(--bg);border:none;border-radius:6px;padding:7px 18px;cursor:pointer;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;transition:all .15s}
+.scmp-go:hover{filter:brightness(1.1)}
+
+/* ── Gen Chart ── */
+.gen-section{border:1px solid var(--bd);border-radius:12px;background:var(--sf);padding:20px;margin-bottom:24px}
+.gen-title{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.gen-subtitle{font-family:'Space Mono',monospace;font-size:9px;color:var(--mu)}
+.gen-tabs{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}
+.gen-tab{padding:4px 11px;border-radius:4px;border:1px solid var(--bd);background:transparent;color:var(--mu);font-family:'Space Mono',monospace;font-size:9px;cursor:pointer;transition:all .2s}
+.gen-tab.active{background:var(--ac2);color:var(--bg);border-color:var(--ac2)}
+
+.footer{border:1px solid var(--bd);border-radius:10px;background:var(--sf);padding:14px;font-family:'Space Mono',monospace;font-size:9px;color:var(--mu);line-height:1.9}
+.footer strong{color:var(--tx)}
+.upd{display:inline-block;padding:2px 8px;border-radius:3px;font-size:9px;background:rgba(0,229,255,.1);color:var(--ac);border:1px solid rgba(0,229,255,.2);margin-bottom:7px}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+tbody tr{animation:fi .17s ease both}
+
+/* ══════════════════════════════════════════
+   RWD — Tablet (≤1024px)
+══════════════════════════════════════════ */
+@media (max-width:1024px){
+  .w{padding:24px 16px}
+  .winners{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  .llm-row{grid-template-columns:1fr minmax(140px,180px)}
+  .llr-cname{max-width:160px}
+}
+
+/* ══════════════════════════════════════════
+   RWD — Mobile (≤768px)
+══════════════════════════════════════════ */
+@media (max-width:768px){
+  /* ── 整體間距 ── */
+  body{overflow-x:hidden}
+  .w{padding:14px 10px}
+  h1{margin-bottom:5px}
+  .hdr-sub{font-size:10px;line-height:1.6}
+
+  /* ── Winner Cards ── */
+  .winners{grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin-bottom:14px}
+  .wcard{padding:10px}
+  .wcard-chip{font-size:11px}
+  .wcard-label{font-size:7px}
+  .wcard-score{font-size:9px}
+
+  /* ── 篩選列：隱藏圖例節省空間，按鈕橫向捲動 ── */
+  .legend{display:none}
+  .ctrls{overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px;-webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+  .ctrls::-webkit-scrollbar{height:3px}
+  .ctrls::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px}
+  .dvd{flex-shrink:0}
+
+  /* ── Tabs ── */
+  .tab{padding:7px 10px;font-size:8px}
+
+  /* ── 資料表：sticky 前兩欄 + 觸控橫滑 ── */
+  /* 第1欄=checkbox(≈38px)，第2欄=晶片名稱 */
+  .tw{-webkit-overflow-scrolling:touch;overflow:auto}
+  .tw table td:first-child{position:sticky;left:0;z-index:2;background:var(--sf)}
+  .tw table th:first-child{position:sticky;left:0;z-index:4;background:var(--sf2)}
+  .tw table td:nth-child(2){position:sticky;left:38px;z-index:2;background:var(--sf)}
+  .tw table th:nth-child(2){position:sticky;left:38px;z-index:4;background:var(--sf2)}
+  .tw table tbody tr:hover td:first-child,.tw table tbody tr:hover td:nth-child(2){background:rgba(13,13,26,.95)}
+  .tw table tbody tr.sel-row td:first-child,.tw table tbody tr.sel-row td:nth-child(2){background:rgba(39,27,64,.95)}
+  .chip-cell{min-width:140px}
+  td{padding:7px 9px}
+  th{padding:8px 9px}
+
+  /* ── 對比 Modal：單欄 ── */
+  .cmp-box{padding:16px 14px}
+  .cmp-body{grid-template-columns:1fr;gap:14px}
+  .cmp-names{font-size:12px}
+  .cmp-name{font-size:13px}
+
+  /* ── LLM Calculator ── */
+  .llm-calc{padding:14px}
+  .calc-controls{grid-template-columns:1fr 1fr;gap:8px}
+
+  /* ── LLM 結果列：單欄 ── */
+  .llm-row{grid-template-columns:1fr}
+  .llr-right{flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--bd);padding-top:7px;margin-top:4px}
+  .llr-spd-wrap{flex:1;min-width:140px}
+  .llr-meta{text-align:left}
+  .llr-cname{max-width:calc(100vw - 100px)}
+
+  /* ── Sticky 對比列：晶片名截斷 ── */
+  .scmp-chip span{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
+  .scmp-box{padding:10px 14px;gap:8px}
+
+  /* ── 世代進化圖表 ── */
+  .gen-section{padding:14px}
+  .gen-tabs{gap:4px}
+  .gen-tab{padding:3px 8px;font-size:8px}
+
+  /* ── M5 對比區 ── */
+  #m5vsSection select{font-size:9px;padding:3px 6px}
+
+  /* ── Footer ── */
+  .footer{font-size:8px;line-height:1.7;padding:10px}
+}
+
+/* ══════════════════════════════════════════
+   RWD — 小型手機 (≤480px)
+══════════════════════════════════════════ */
+@media (max-width:480px){
+  .w{padding:10px 8px}
+  .winners{grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:4px}
+  .wcard{padding:9px}
+  .wcard-chip{font-size:10px}
+  h1{font-size:clamp(18px,6vw,28px)}
+  .hdr-sub{font-size:9px}
+  .tab{padding:6px 9px;font-size:7.5px}
+  .cmp-box{padding:12px 10px}
+  .cmp-title{font-size:14px}
+  .calc-controls{grid-template-columns:1fr}
+  .llm-calc{padding:12px}
+  .footer{padding:8px}
+}
+</style>
+</head>
+<body>
+<div class="w">
+<header style="margin-bottom:16px">
+  <div class="eyebrow">// Apple Silicon · Benchmark 2026 · CB2024 / R23 / R15 主要指標</div>
+  <h1>晶片效能全比較</h1>
+  <p class="hdr-sub">M1–M5 base/Pro/Max/Ultra · M5 Pro/Max · A18/A19 Pro · Intel 2016–2020 MBP · 28 晶片
+    <br><span class="src-row">
+      <span class="sl"><span class="sok">✅</span> 截圖實測</span>
+      <span class="sl"><span class="sstar">★</span> NanoReview / NotebookCheck / 媒體確認</span>
+      <span class="sl"><span class="sest">~</span> 推算（R15≈R23÷6.5，MC≈R23MC÷4.65）</span>
+    </span>
+  </p>
+</header>
+
+<div class="winners" id="winners"></div>
+
+<div class="ctrls">
+  <div class="legend">
+    <div class="li"><div class="ld" style="background:var(--base)"></div>M1–M4</div>
+    <div class="li"><div class="ld" style="background:var(--m5)"></div>M5</div>
+    <div class="li"><div class="ld" style="background:var(--pro)"></div>Pro</div>
+    <div class="li"><div class="ld" style="background:var(--mx)"></div>Max</div>
+    <div class="li"><div class="ld" style="background:var(--ul)"></div>Ultra</div>
+    <div class="li"><div class="ld" style="background:var(--mob)"></div>Mobile</div>
+    <div class="li"><div class="ld" style="background:#e879f9"></div>Qualcomm ARM</div>
+    <div class="li"><div class="ld" style="background:#38bdf8"></div>Intel Win</div>
+    <div class="li"><div class="ld" style="background:#f97316"></div>AMD</div>
+    <div class="li"><div class="ld" style="background:#76b900"></div>NVIDIA GPU</div>
+    <div class="li"><div class="ld" style="background:#64748b"></div>Intel MBP</div>
+  </div>
+  <div class="dvd"></div>
+  <button class="fb active" data-f="all">全部</button>
+  <button class="fb" data-f="apple">Apple M</button>
+  <button class="fb" data-f="windows">Windows CPU</button>
+  <button class="fb" data-f="nvidia">NVIDIA GPU</button>
+  <button class="fb" data-f="mobile">Mobile SoC</button>
+  <div class="dvd"></div>
+  <button class="fb" data-f="base">base</button>
+  <button class="fb" data-f="pro">Pro</button>
+  <button class="fb" data-f="max">Max</button>
+  <button class="fb" data-f="ultra">Ultra</button>
+  <button class="fb" data-f="1">M1</button>
+  <button class="fb" data-f="2">M2</button>
+  <button class="fb" data-f="3">M3</button>
+  <button class="fb" data-f="4">M4</button>
+  <button class="fb" data-f="5">M5</button>
+  <div class="dvd"></div>
+  <button class="fb" data-f="win-arm">Qualcomm</button>
+  <button class="fb" data-f="intel-desktop">Intel 桌機</button>
+  <button class="fb" data-f="intel-laptop">Intel 筆電</button>
+  <button class="fb" data-f="win-intel">全部 Intel Win</button>
+  <button class="fb" data-f="amd-desktop">AMD 桌機</button>
+  <button class="fb" data-f="amd-laptop">AMD 筆電 HX</button>
+  <button class="fb" data-f="win-amd">全部 AMD</button>
+  <div class="dvd"></div>
+  <span class="compare-count" id="cmpCount">勾選 2 個晶片對比</span>
+  <button class="compare-btn" id="cmpBtn" onclick="openCompare()" disabled>🔀 雷達對比</button>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="all">完整視圖</div>
+  <div class="tab" data-tab="cpu">CPU 效能</div>
+  <div class="tab" data-tab="gpu">GPU 效能</div>
+  <div class="tab" data-tab="spec">晶片規格</div>
+  <div class="tab" data-tab="ai">本地 AI</div>
+  <div class="tab" data-tab="m5vs" style="color:var(--m5)">⚡ M5 對比</div>
+</div>
+<div class="tw" id="mainTable"><table><thead id="thead"></thead><tbody id="tb"></tbody></table></div>
+
+<!-- M5 vs All section -->
+<div id="m5vsSection" style="display:none">
+  <div class="gen-section" style="margin-bottom:0">
+    <div class="gen-title">⚡ M5 基準對比 <span class="gen-subtitle">— 以選定 M5 型號為 100%，顯示所有晶片相對性能</span></div>
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-family:'Space Mono',monospace;font-size:10px;color:var(--mu)">參考</span>
+        <select id="m5RefSel" onchange="renderM5Compare()" style="font-family:'Space Mono',monospace;font-size:10px;background:var(--sf);border:1px solid var(--bd);color:var(--tx);border-radius:4px;padding:4px 8px">
+          <option value="M5 (8-GPU)">M5 (8-GPU) MacBook Air 基礎款</option>
+          <option value="M5 (10-GPU)" selected>M5 (10-GPU) MacBook Air 高配</option>
+          <option value="M5 Pro (18-core)">M5 Pro (18-core)</option>
+          <option value="M5 Max (40-GPU)">M5 Max (40-GPU)</option>
+          <option value="M5 Max (32-GPU)">M5 Max (32-GPU)</option>
+          <option value="M4 (10-GPU)">M4 (10-GPU) 上代對比</option>
+          <option value="M4 Max (40-GPU)">M4 Max (40-GPU) 上代旗艦</option>
+          <option value="M3 (10-GPU)">M3 (10-GPU) 上上代對比</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-family:'Space Mono',monospace;font-size:10px;color:var(--mu)">指標</span>
+        <select id="m5MetricSel" onchange="renderM5Compare()" style="font-family:'Space Mono',monospace;font-size:10px;background:var(--sf);border:1px solid var(--bd);color:var(--tx);border-radius:4px;padding:4px 8px">
+          <option value="sc">CB2024 單核</option>
+          <option value="mc">CB2024 多核</option>
+          <option value="r23mc">R23 多核</option>
+          <option value="snl">GPU: SNL</option>
+          <option value="bw">記憶體頻寬</option>
+          <option value="llm">LLM tok/s（估算）</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <label style="font-family:'Space Mono',monospace;font-size:10px;color:var(--mu);cursor:pointer;display:flex;align-items:center;gap:4px">
+          <input type="checkbox" id="m5OnlyBeat" onchange="renderM5Compare()">只顯示超越 M5
+        </label>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <label style="font-family:'Space Mono',monospace;font-size:10px;color:var(--mu);cursor:pointer;display:flex;align-items:center;gap:4px">
+          <input type="checkbox" id="m5HideNoData" onchange="renderM5Compare()" checked>隱藏無數據
+        </label>
+      </div>
+    </div>
+    <div id="m5CompareBody"></div>
+  </div>
+</div>
+
+<div class="gen-section">
+  <div class="gen-title">世代進化曲線 <span class="gen-subtitle">— Apple M 系列（Intel / iPhone 不含）</span></div>
+  <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+    <div class="gen-tabs" style="margin-bottom:0">
+      <button class="gen-tab active" data-gk="sc">CB2024 單核</button>
+      <button class="gen-tab" data-gk="mc">CB2024 多核</button>
+      <button class="gen-tab" data-gk="r23sc">R23 單核</button>
+      <button class="gen-tab" data-gk="r23mc">R23 多核</button>
+      <button class="gen-tab" data-gk="r15sc">R15 單核</button>
+      <button class="gen-tab" data-gk="r15mc">R15 多核</button>
+      <button class="gen-tab" data-gk="snl">3DMark SNL</button>
+      <button class="gen-tab" data-gk="bw">記憶體頻寬</button>
+    </div>
+    <div id="genTypeToggles" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+  </div>
+  <div id="genChart"></div>
+</div>
+
+<div class="llm-calc">
+  <div class="calc-header">
+    <div class="calc-title">🤖 LLM 速度計算機</div>
+    <span class="calc-badge">本地推論 tok/s 估算</span>
+  </div>
+  <div class="calc-controls">
+    <div class="calc-group">
+      <label>模型</label>
+      <select id="modelSel" onchange="calcLLM()">
+        <optgroup label="── 小型（≤8B，任何設備可跑）──">
+          <option value="1,1">Gemma 4 1B</option>
+          <option value="4,4">Gemma 4 4B</option>
+          <option value="1,1">Qwen3 0.6B</option>
+          <option value="1.7,1.7">Qwen3 1.7B</option>
+          <option value="4,4">Qwen3 4B</option>
+          <option value="8,8">Qwen3 8B</option>
+          <option value="3.8,3.8">Phi-4 Mini 3.8B</option>
+          <option value="3,3">Llama 3.2 3B</option>
+          <option value="8,8">Llama 3.1 8B</option>
+        </optgroup>
+        <optgroup label="── MoE 小 active（≤5B active）──">
+          <option value="26,4" selected>Gemma 4 26B-A4B ⚡</option>
+          <option value="30,3">Qwen3 30B-A3B ⚡</option>
+        </optgroup>
+        <optgroup label="── 中型（14B–32B）──">
+          <option value="12,12">Gemma 4 12B</option>
+          <option value="27,27">Gemma 4 27B</option>
+          <option value="14,14">Qwen3 14B</option>
+          <option value="32,32">Qwen3 32B</option>
+          <option value="14,14">DeepSeek-R1 Distill 14B</option>
+          <option value="32,32">DeepSeek-R1 Distill 32B</option>
+          <option value="14,14">Phi-4 14B</option>
+          <option value="24,24">Mistral Small 24B</option>
+        </optgroup>
+        <optgroup label="── 大型（70B+）──">
+          <option value="72,72">Qwen3 72B</option>
+          <option value="70,70">Llama 3.3 70B</option>
+        </optgroup>
+        <optgroup label="── MoE 大（15B–37B active）──">
+          <option value="235,22">Qwen3 235B-A22B ⚡</option>
+          <option value="122,10">Qwen3.5 122B-A10B ⚡</option>
+          <option value="109,17">Llama 4 Scout 109B-A17B ⚡</option>
+          <option value="400,17">Llama 4 Maverick 400B-A17B ⚡</option>
+          <option value="671,37">DeepSeek-R1 671B-A37B ⚡</option>
+        </optgroup>
+        <optgroup label="── 自訂 ──">
+          <option value="custom,custom">✏️ 自訂參數...</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="calc-group">
+      <label>量化</label>
+      <select id="quantSel" onchange="calcLLM()">
+        <option value="0.25">Q2 (0.25B/p)</option>
+        <option value="0.375">Q3 (0.375B/p)</option>
+        <option value="0.5" selected>Q4 (0.5B/p) 推薦</option>
+        <option value="0.625">Q5 (0.625B/p)</option>
+        <option value="0.75">Q6 (0.75B/p)</option>
+        <option value="1.0">Q8 (1.0B/p)</option>
+        <option value="2.0">FP16 (2.0B/p)</option>
+      </select>
+    </div>
+    <div class="calc-group" id="cg1" style="display:none">
+      <label>Total 參數 (B)</label>
+      <input type="number" id="customB" value="30" min="0.1" max="700" step="0.1" oninput="calcLLM()">
+    </div>
+    <div class="calc-group" id="cg2" style="display:none">
+      <label>Active 參數 (B)</label>
+      <input type="number" id="customA" value="30" min="0.1" max="700" step="0.1" oninput="calcLLM()">
+    </div>
+    <div class="calc-group">
+      <label>平台篩選</label>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px" id="llmPlatFilter">
+        <button class="llm-pf active" data-p="all">全部</button>
+        <button class="llm-pf" data-p="apple">Apple</button>
+        <button class="llm-pf" data-p="nvidia">NVIDIA</button>
+        <button class="llm-pf" data-p="amd">AMD</button>
+        <button class="llm-pf" data-p="arm">ARM PC</button>
+        <button class="llm-pf" data-p="intel">Intel Win</button>
+      </div>
+    </div>
+  </div>
+  <div id="llm-info-bar" style="display:none"></div>
+  <div class="calc-results" id="calcResults"></div>
+</div>
+
+<div id="cmp-modal">
+  <div class="cmp-box">
+    <div class="cmp-header">
+      <div class="cmp-title">⚡ 晶片對比分析</div>
+      <button class="cmp-close" onclick="closeCompare()">✕ 關閉</button>
+    </div>
+    <div class="cmp-names">
+      <div class="cmp-name" id="cmpN1">—</div>
+      <div class="cmp-vs">VS</div>
+      <div class="cmp-name" id="cmpN2">—</div>
+    </div>
+    <div class="cmp-body">
+      <div class="radar-wrap" id="radarWrap"></div>
+      <div class="cmp-stats" id="cmpStats"></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <span class="upd">2026-04-11 · <strong>64 顆晶片</strong> · Apple M1–M5 base/Pro/Max/Ultra（含 GPU 變體）· Qualcomm · Intel · AMD · NVIDIA GPU · 手機 SoC</span><br>
+  <strong>Apple CB2024 SC/MC：</strong>✅ Victor截圖 | ★ NCK/topcpu.net（M5/M4/M3 系列）<br>
+  <strong>Apple CB2024 MC 重要修正（2026-04）：</strong>M5 Pro=1732★ M5 Max 40GPU=2178★ M4 Max 40GPU=2045★ M4 Max 32GPU=1742★（topcpu.net April 2026）<br>
+  <strong>Apple R23 MC 重要修正（2026-04）：</strong>M5 base=15574★ M4 Ultra=44822★ M3 Pro=15098★（topcpu.net April 2026）<br>
+  <strong>Apple R23 SC（topcpu.net April 2026）：</strong>M5=2399★ M4Max=2281★ M4Pro14=2267★ M3Max=1950★ M3Pro=1978★ M3=1920★<br>
+  <strong>Windows CB2024 SC/MC：</strong>★ topcpu.net（285K=145/2416, 14900K=136/2130, 9950X=137/2287, 9955HX=2057, AI Max+ 395=133/1764）<br>
+  <strong>Windows R23 SC/MC：</strong>★ topcpu.net（285K=2312/41129, 9950X=42074, 9955HX=35887, 13900HX=2069/29473, 185H=18426, 165H=14554）<br>
+  <strong>3DMark SNL：</strong>✅ Victor截圖（Apple 多顆）★ NCK（RTX5090L=6343, 5080L=5474, 4090L=5459, 5070TiL=4605, 5060L=2589）★ 3dmark.com（5070L=3271）★ NanoReview（M5 8GPU=4481, M5 Pro=10059）<br>
+  <strong>M4 Max/M5 Max 兩個 GPU 版本：</strong>32-GPU（基礎款 MBP 14"）/ 40-GPU（高配 MBP 16"），MC差異約10%<br>
+  <strong>LLM效率：</strong>Apple=100% | NVIDIA CUDA=95% | AMD Strix Halo=85% | AMD Radeon 890M=60% | Qualcomm ARM=20% | Android Mobile=30% | Intel/AMD HX CPU=5%
+</div>
+</div><!-- /wrap -->
+
+<!-- Sticky compare bar -->
+<div id="sticky-cmp">
+  <div class="scmp-inner">
+    <div class="scmp-box">
+      <div class="scmp-chip"><div class="scmp-dot" id="sd1"></div><span id="sn1">—</span></div>
+      <div class="scmp-vs">VS</div>
+      <div class="scmp-chip"><div class="scmp-dot" id="sd2"></div><span id="sn2">—</span></div>
+      <div class="scmp-spacer"></div>
+      <button class="scmp-clear" onclick="clearSel()">✕ 清除</button>
+      <button class="scmp-go" onclick="openCompare()">🔀 雷達對比</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════
+// DATA — sc/mc=CB2024 | r23sc/r23mc=R23 | snl/sb/wle=3DMark
+// cb24g=CB2024 GPU | bw=GBps | ram=GB (R15 已移除)
+// type: base/pro/max/ultra/mobile/intel/win-arm/win-intel/win-amd
+// ══════════════════════════════════════════════════════════════════════
+const D=[
+ {name:"i5-6267U (2016 MBP)",gen:-1,type:"intel",cpuC:"2P Skylake",gpuC:24,noGenChart:true,sc:null,scS:"n/a",mc:null,mcS:"n/a",r23sc:850,r23scS:"~",r23mc:1550,r23mcS:"~",snl:null,snlS:"—",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:34,ram:16,proc:"14nm Skylake",tdp:28,trans:3.2,tops:0,rel:2016,llm:2,ltag:"lx",lnote:"CPU-only，幾乎不可用"},
+ {name:"i5-8259U (2018 MBP)",gen:-1,type:"intel",cpuC:"4P Coffee Lake",gpuC:48,noGenChart:true,sc:null,scS:"n/a",mc:null,mcS:"n/a",r23sc:1150,r23scS:"~",r23mc:4600,r23mcS:"~",snl:null,snlS:"—",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:50,ram:16,proc:"14nm++ CoffLk",tdp:28,trans:3.8,tops:0,rel:2018,llm:3,ltag:"lx",lnote:"CPU-only，非常慢"},
+ {name:"i5-1038NG7 (2020 MBP)",gen:-1,type:"intel",cpuC:"4P Ice Lake",gpuC:64,noGenChart:true,sc:null,scS:"n/a",mc:null,mcS:"n/a",r23sc:1300,r23scS:"~",r23mc:5000,r23mcS:"~",snl:null,snlS:"—",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:50,ram:16,proc:"10nm Ice Lake",tdp:28,trans:10,tops:0,rel:2020,llm:4,ltag:"lx",lnote:"Apple Silicon 轉換前最後 Intel MBP"},
+ {name:"Snapdragon X Plus",gen:0,type:"win-arm",cpuC:"10C Oryon v1",gpuC:10,noGenChart:true,sc:108,scS:"★",mc:837,mcS:"★",r23sc:1600,r23scS:"~",r23mc:11500,r23mcS:"~",snl:2400,snlS:"~",sb:8300,sbS:"~",wle:5500,wleS:"~",cb24g:null,cb24gS:"—",bw:136,ram:64,proc:"4nm TSMC",tdp:23,trans:20,tops:45,rel:2024,llm:6,ltag:"lx",lnote:"Surface Pro 11 中階 Copilot+"},
+ {name:"Snapdragon X Elite",gen:0,type:"win-arm",cpuC:"12C Oryon v1",gpuC:12,noGenChart:true,sc:130,scS:"★",mc:1034,mcS:"★",r23sc:1800,r23scS:"~",r23mc:14761,r23mcS:"★",snl:2966,snlS:"~",sb:10239,sbS:"★",wle:6220,wleS:"★",cb24g:null,cb24gS:"—",bw:136,ram:64,proc:"4nm TSMC",tdp:23,trans:20,tops:45,rel:2024,llm:14,ltag:"ls",lnote:"Windows ARM 主力 Copilot+"},
+ {name:"Snapdragon 8 Elite",gen:0,type:"mobile",cpuC:"2P+6E Oryon",gpuC:6,noGenChart:true,sc:null,scS:"—",mc:null,mcS:"—",r23sc:null,r23scS:"—",r23mc:null,r23mcS:"—",snl:2386,snlS:"★",sb:12000,sbS:"~",wle:7156,wleS:"★",cb24g:null,cb24gS:"—",bw:77,ram:16,proc:"3nm TSMC",tdp:10,trans:16,tops:45,rel:2024,llm:5,ltag:"lx",lnote:"Android 旗艦，8/16GB RAM 限制"},
+ {name:"Snapdragon X2 Elite Ext.",gen:0,type:"win-arm",cpuC:"18C Oryon v2",gpuC:18,noGenChart:true,sc:162,scS:"★",mc:1964,mcS:"★",r23sc:2100,r23scS:"~",r23mc:24083,r23mcS:"★",snl:5628,snlS:"★",sb:23157,sbS:"★",wle:11530,wleS:"★",cb24g:null,cb24gS:"—",bw:256,ram:48,proc:"3nm TSMC",tdp:65,trans:25,tops:45,rel:2026,llm:25,ltag:"ls",lnote:"2026 最快 ARM PC，CB2024 MC 超越 M4 Pro"},
+ {name:"Core Ultra 7 258V",gen:0,type:"win-intel",cpuC:"4P+4E Lunar Lake",gpuC:8,noGenChart:true,sc:120,scS:"★",mc:610,mcS:"★",r23sc:1790,r23scS:"★",r23mc:8847,r23mcS:"★",snl:2748,snlS:"★",sb:15824,sbS:"★",wle:7673,wleS:"★",cb24g:null,cb24gS:"—",bw:137,ram:32,proc:"3nm Intel 18A",tdp:22,trans:40,tops:47,rel:2024,llm:12,ltag:"lx",lnote:"Arc 140V，on-package RAM，超長續航"},
+ {name:"Core Ultra 9 285H",gen:0,type:"win-intel",cpuC:"6P+8E+2LP Arrow Lake",gpuC:8,noGenChart:true,sc:129,scS:"★",mc:1048,mcS:"★",r23sc:2074,r23scS:"★",r23mc:20000,r23mcS:"~",snl:null,snlS:"—",sb:null,sbS:"—",wle:6000,wleS:"~",cb24g:null,cb24gS:"—",bw:134,ram:128,proc:"Intel 4 (3nm)",tdp:45,trans:40,tops:13,rel:2025,llm:1,ltag:"lx",lnote:"Arc 140T，CPU-only 推論"},
+ {name:"Panther Lake X7 358H",gen:0,type:"win-intel",cpuC:"16C Panther Lake",gpuC:12,noGenChart:true,sc:null,scS:"—",mc:1800,mcS:"~",r23sc:null,r23scS:"—",r23mc:20000,r23mcS:"~",snl:null,snlS:"—",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:140,ram:192,proc:"Intel 18A",tdp:45,trans:50,tops:48,rel:2026,llm:3,ltag:"lx",lnote:"⚡ 2026 preview，Xe3 iGPU，洩漏數據"},
+ {name:"Core Ultra 9 185H",gen:0,type:"win-intel",cpuC:"6P+8E+2LP Meteor Lake",gpuC:8,noGenChart:true,sc:108,scS:"★",mc:1046,mcS:"★",r23sc:1823,r23scS:"★",r23mc:18426,r23mcS:"★",snl:3380,snlS:"~",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:120,ram:96,proc:"Intel 4 (7nm)",tdp:55,trans:22,tops:11,rel:2023,llm:1,ltag:"lx",lnote:"Meteor Lake 旗艦筆電"},
+ {name:"Core Ultra 7 165H",gen:0,type:"win-intel",cpuC:"6P+8E+2LP Meteor Lake",gpuC:8,noGenChart:true,sc:105,scS:"~",mc:947,mcS:"★",r23sc:1780,r23scS:"~",r23mc:14554,r23mcS:"★",snl:null,snlS:"—",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:120,ram:96,proc:"Intel 4 (7nm)",tdp:45,trans:22,tops:11,rel:2023,llm:1,ltag:"lx",lnote:"Meteor Lake 主流筆電"},
+ {name:"Core i9-13900HX",gen:0,type:"win-intel",cpuC:"24C/32T Raptor Lake HX",gpuC:4,noGenChart:true,sc:115,scS:"★",mc:1672,mcS:"★",r23sc:2069,r23scS:"★",r23mc:29473,r23mcS:"★",snl:null,snlS:"—",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:89,ram:192,proc:"Intel 7 (10nm)",tdp:55,trans:25,tops:0,rel:2023,llm:1,ltag:"lx",lnote:"2023 遊戲本 / 工作站頂配"},
+ {name:"Core Ultra 9 285K",gen:0,type:"win-intel",cpuC:"8P+16E Arrow Lake",gpuC:4,noGenChart:true,sc:145,scS:"★",mc:2416,mcS:"★",r23sc:2312,r23scS:"★",r23mc:41129,r23mcS:"★",snl:null,snlS:"—",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:96,ram:192,proc:"Intel 4 (3nm)",tdp:125,trans:50,tops:13,rel:2024,llm:1,ltag:"lx",lnote:"2024 Intel 桌機旗艦，Arrow Lake"},
+ {name:"Core i9-14900K",gen:0,type:"win-intel",cpuC:"8P+16E Raptor Lake Ref",gpuC:4,noGenChart:true,sc:136,scS:"★",mc:2130,mcS:"★",r23sc:2358,r23scS:"★",r23mc:38497,r23mcS:"★",snl:null,snlS:"—",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:96,ram:192,proc:"Intel 7 (10nm)",tdp:125,trans:33,tops:0,rel:2023,llm:1,ltag:"lx",lnote:"2023 Intel 桌機旗艦"},
+ {name:"Ryzen AI 9 HX 370",gen:0,type:"win-amd",cpuC:"8P+4E Zen5+5c Strix",gpuC:12,noGenChart:true,llmEff:0.6,sc:124,scS:"★",mc:1130,mcS:"★",r23sc:2010,r23scS:"★",r23mc:23302,r23mcS:"★",snl:3233,snlS:"~",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:90,ram:96,proc:"4nm TSMC",tdp:54,trans:25,tops:50,rel:2024,llm:11,ltag:"ls",lnote:"Radeon 890M，ROCm 可用，2024 薄型旗艦"},
+ {name:"Ryzen AI Max+ 395",gen:0,type:"win-amd",cpuC:"16C Zen5 Strix Halo",gpuC:40,noGenChart:true,sc:133,scS:"★",mc:1764,mcS:"★",r23sc:2032,r23scS:"★",r23mc:33943,r23mcS:"★",snl:8200,snlS:"~",sb:28000,sbS:"~",wle:13000,wleS:"~",cb24g:null,cb24gS:"—",bw:256,ram:128,proc:"4nm TSMC",tdp:80,trans:58,tops:50,rel:2025,llm:55,ltag:"lf",lnote:"Radeon 8060S 40CU，ROCm GPU推論，直接對標 Apple Max"},
+ {name:"Ryzen 9 9955HX",gen:0,type:"win-amd",cpuC:"16C Zen5 Fire Range",gpuC:4,noGenChart:true,llmEff:0.05,sc:129,scS:"★",mc:2057,mcS:"★",r23sc:2154,r23scS:"★",r23mc:35887,r23mcS:"★",snl:null,snlS:"—",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:90,ram:192,proc:"4nm TSMC",tdp:75,trans:35,tops:0,rel:2025,llm:1,ltag:"lx",lnote:"頂級遊戲本，無 NPU，需獨顯跑 LLM"},
+ {name:"Ryzen 9 9900X",gen:0,type:"win-amd",cpuC:"12C Zen5 Granite Ridge",gpuC:2,noGenChart:true,llmEff:0.05,sc:134,scS:"★",mc:1768,mcS:"★",r23sc:2232,r23scS:"★",r23mc:32216,r23mcS:"★",snl:null,snlS:"—",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:76,ram:192,proc:"5nm TSMC",tdp:120,trans:36,tops:0,rel:2024,llm:1,ltag:"lx",lnote:"桌機 Zen5，12 核，需獨顯跑 LLM"},
+ {name:"Ryzen 9 9700X",gen:0,type:"win-amd",cpuC:"8C Zen5 Granite Ridge",gpuC:2,noGenChart:true,llmEff:0.05,sc:133,scS:"★",mc:1103,mcS:"★",r23sc:2280,r23scS:"★",r23mc:21533,r23mcS:"★",snl:null,snlS:"—",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:76,ram:192,proc:"5nm TSMC",tdp:65,trans:32,tops:0,rel:2024,llm:1,ltag:"lx",lnote:"桌機 Zen5，8 核，需獨顯跑 LLM"},
+ {name:"Ryzen 9 9950X",gen:0,type:"win-amd",cpuC:"16C Zen5 Granite Ridge",gpuC:2,noGenChart:true,llmEff:0.05,sc:137,scS:"★",mc:2287,mcS:"★",r23sc:2243,r23scS:"★",r23mc:42074,r23mcS:"★",snl:null,snlS:"—",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:96,ram:192,proc:"5nm TSMC",tdp:170,trans:36,tops:0,rel:2024,llm:1,ltag:"lx",lnote:"2024 桌機頂配，16C Zen5"},
+ {name:"Ryzen 7 9800X3D",gen:0,type:"win-amd",cpuC:"8C Zen5 3D V-Cache",gpuC:2,noGenChart:true,llmEff:0.05,sc:132,scS:"★",mc:1103,mcS:"~",r23sc:2072,r23scS:"★",r23mc:23349,r23mcS:"★",snl:null,snlS:"—",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:96,ram:192,proc:"5nm TSMC",tdp:120,trans:32,tops:0,rel:2024,llm:1,ltag:"lx",lnote:"🎮 遊戲最強 CPU，3D V-Cache"},
+ {name:"Ryzen 9 8945HX",gen:0,type:"win-amd",cpuC:"16C Zen4 Hawk Point HX",gpuC:4,noGenChart:true,llmEff:0.05,sc:113,scS:"★",mc:1719,mcS:"★",r23sc:1938,r23scS:"★",r23mc:34973,r23mcS:"★",snl:null,snlS:"—",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:90,ram:192,proc:"5nm TSMC",tdp:75,trans:32,tops:10,rel:2025,llm:1,ltag:"lx",lnote:"7945HX +100MHz 小改款"},
+ {name:"Ryzen 9 7945HX",gen:0,type:"win-amd",cpuC:"16C Zen4 Dragon Range",gpuC:4,noGenChart:true,llmEff:0.05,sc:114,scS:"★",mc:1669,mcS:"★",r23sc:1938,r23scS:"★",r23mc:33542,r23mcS:"★",snl:null,snlS:"—",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:90,ram:192,proc:"5nm TSMC",tdp:75,trans:32,tops:0,rel:2023,llm:1,ltag:"lx",lnote:"2023 遊戲本 / 工作站主力"},
+ {name:"Ryzen 9 8940HX",gen:0,type:"win-amd",cpuC:"16C Zen4 Hawk Point HX",gpuC:4,noGenChart:true,llmEff:0.05,sc:113,scS:"★",mc:1630,mcS:"★",r23sc:1868,r23scS:"★",r23mc:33370,r23mcS:"★",snl:null,snlS:"—",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:90,ram:192,proc:"5nm TSMC",tdp:75,trans:32,tops:0,rel:2025,llm:1,ltag:"lx",lnote:"7940HX +100MHz 小改款"},
+ {name:"Ryzen 9 7940HX",gen:0,type:"win-amd",cpuC:"16C Zen4 Dragon Range",gpuC:4,noGenChart:true,llmEff:0.05,sc:112,scS:"~",mc:1600,mcS:"~",r23sc:1868,r23scS:"★",r23mc:33370,r23mcS:"★",snl:null,snlS:"—",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:90,ram:192,proc:"5nm TSMC",tdp:75,trans:32,tops:0,rel:2023,llm:1,ltag:"lx",lnote:"2023 遊戲本 / 工作站"},
+ {name:"RTX 5090 Laptop",gen:0,type:"gpu-nvidia",cpuC:"N/A",gpuC:10496,noGenChart:true,llmEff:0.95,sc:null,scS:"—",mc:null,mcS:"—",r23sc:null,r23scS:"—",r23mc:null,r23mcS:"—",snl:6343,snlS:"★",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:576,ram:24,proc:"4nm Blackwell GB203",tdp:150,trans:90,tops:1824,rel:2025,llm:112,ltag:"lf",lnote:"Blackwell，CUDA 極速，24GB VRAM，可跑 32B"},
+ {name:"RTX 5080 Laptop",gen:0,type:"gpu-nvidia",cpuC:"N/A",gpuC:7680,noGenChart:true,llmEff:0.95,sc:null,scS:"—",mc:null,mcS:"—",r23sc:null,r23scS:"—",r23mc:null,r23mcS:"—",snl:5474,snlS:"★",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:432,ram:16,proc:"4nm Blackwell GB203",tdp:150,trans:90,tops:1334,rel:2025,llm:84,ltag:"lf",lnote:"Blackwell，CP值最佳，16GB VRAM"},
+ {name:"RTX 5070 Ti Laptop",gen:0,type:"gpu-nvidia",cpuC:"N/A",gpuC:5888,noGenChart:true,llmEff:0.95,sc:null,scS:"—",mc:null,mcS:"—",r23sc:null,r23scS:"—",r23mc:null,r23mcS:"—",snl:4605,snlS:"★",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:288,ram:12,proc:"4nm Blackwell GB205",tdp:115,trans:70,tops:992,rel:2025,llm:56,ltag:"lf",lnote:"12GB VRAM，1440p 最佳"},
+ {name:"RTX 5070 Laptop",gen:0,type:"gpu-nvidia",cpuC:"N/A",gpuC:4608,noGenChart:true,llmEff:0.95,sc:null,scS:"—",mc:null,mcS:"—",r23sc:null,r23scS:"—",r23mc:null,r23mcS:"—",snl:3271,snlS:"★",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:288,ram:8,proc:"4nm Blackwell GB206",tdp:115,trans:65,tops:798,rel:2025,llm:50,ltag:"lo",lnote:"8GB VRAM，14B Q4 可跑"},
+ {name:"RTX 5060 Laptop",gen:0,type:"gpu-nvidia",cpuC:"N/A",gpuC:3328,noGenChart:true,llmEff:0.95,sc:null,scS:"—",mc:null,mcS:"—",r23sc:null,r23scS:"—",r23mc:null,r23mcS:"—",snl:2589,snlS:"★",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:256,ram:8,proc:"4nm Blackwell GB206",tdp:100,trans:60,tops:662,rel:2025,llm:44,ltag:"lo",lnote:"8GB VRAM，入門 Blackwell"},
+ {name:"RTX 4090 Laptop",gen:0,type:"gpu-nvidia",cpuC:"N/A",gpuC:9728,noGenChart:true,llmEff:0.95,sc:null,scS:"—",mc:null,mcS:"—",r23sc:null,r23scS:"—",r23mc:null,r23mcS:"—",snl:5459,snlS:"★",sb:null,sbS:"—",wle:null,wleS:"—",cb24g:null,cb24gS:"—",bw:576,ram:16,proc:"4nm Ada Lovelace AD103",tdp:175,trans:76,tops:1321,rel:2023,llm:112,ltag:"lf",lnote:"Ada，16GB VRAM，仍超強"},
+ {name:"A17 Pro (iPhone 15 Pro)",gen:-2,type:"mobile",cpuC:"2P+4E",gpuC:6,noGenChart:true,sc:null,scS:"—",mc:null,mcS:"—",r23sc:null,r23scS:"—",r23mc:null,r23mcS:"—",snl:1388,snlS:"★",sb:6090,sbS:"★",wle:3655,wleS:"★",cb24g:null,cb24gS:"—",bw:68,ram:8,proc:"3nm N3B",tdp:10,trans:19,tops:35,rel:2023,llm:7,ltag:"lx",lnote:"iPhone 15 Pro，8GB RAM 限制"},
+ {name:"Snapdragon 8 Gen 3",gen:0,type:"mobile",cpuC:"1X4+5A720+2A520",gpuC:6,noGenChart:true,sc:null,scS:"—",mc:null,mcS:"—",r23sc:null,r23scS:"—",r23mc:null,r23mcS:"—",snl:1652,snlS:"~",sb:8190,sbS:"~",wle:5170,wleS:"★",cb24g:null,cb24gS:"—",bw:77,ram:12,proc:"4nm TSMC",tdp:10,trans:16,tops:45,rel:2023,llm:7,ltag:"lx",lnote:"Android 2023 旗艦，Galaxy S24 等"},
+ {name:"Dimensity 9300",gen:0,type:"mobile",cpuC:"4X4+4A720",gpuC:12,noGenChart:true,sc:null,scS:"—",mc:null,mcS:"—",r23sc:null,r23scS:"—",r23mc:null,r23mcS:"—",snl:1814,snlS:"~",sb:7667,sbS:"~",wle:5775,wleS:"★",cb24g:null,cb24gS:"—",bw:77,ram:12,proc:"4nm TSMC",tdp:10,trans:14,tops:38,rel:2023,llm:7,ltag:"lx",lnote:"聯發科 2023 旗艦，vivo/OPPO"},
+ {name:"Dimensity 9400",gen:0,type:"mobile",cpuC:"1X5+3X4+4A725",gpuC:12,noGenChart:true,sc:null,scS:"—",mc:null,mcS:"—",r23sc:null,r23scS:"—",r23mc:null,r23mcS:"—",snl:2405,snlS:"~",sb:11000,sbS:"~",wle:7003,wleS:"★",cb24g:null,cb24gS:"—",bw:77,ram:16,proc:"3nm N3E",tdp:10,trans:16,tops:45,rel:2024,llm:8,ltag:"lx",lnote:"聯發科 2024 旗艦，3nm Cortex-X5"},
+ {name:"A18 Pro (iPhone 16 Pro)",gen:-2,type:"mobile",cpuC:"2P+4E",gpuC:6,noGenChart:true,sc:null,scS:"—",mc:null,mcS:"—",r23sc:null,r23scS:"—",r23mc:null,r23mcS:"—",snl:2102,snlS:"★",sb:8018,sbS:"★",wle:4812,wleS:"★",cb24g:null,cb24gS:"—",bw:68,ram:8,proc:"3nm N3E",tdp:10,trans:16,tops:35,rel:2024,llm:8,ltag:"lx",lnote:"iPhone，8GB RAM 限制"},
+ {name:"A19 Pro (iPhone 17 Pro)",gen:-2,type:"mobile",cpuC:"2P+4E",gpuC:6,noGenChart:true,sc:null,scS:"—",mc:null,mcS:"—",r23sc:null,r23scS:"—",r23mc:null,r23mcS:"—",snl:2956,snlS:"★",sb:10900,sbS:"~",wle:6557,wleS:"★",cb24g:null,cb24gS:"—",bw:80,ram:8,proc:"3nm N3P",tdp:10,trans:16,tops:38,rel:2025,llm:10,ltag:"lx",lnote:"iPhone，8GB RAM 限制"},
+ {name:"M1 (7-GPU)",gen:1,type:"base",cpuC:"4P+4E",gpuC:7,sc:110,scS:"★",mc:455,mcS:"~",r23sc:1535,r23scS:"★",r23mc:7100,r23mcS:"~",snl:2000,snlS:"~",sb:6950,sbS:"~",wle:5075,wleS:"~",cb24g:446,cb24gS:"~",bw:68,ram:16,proc:"5nm N5",tdp:20,trans:16,tops:11,rel:2020,llm:9,ltag:"ls",lnote:"MacBook Air 基礎款，7-GPU"},
+ {name:"M1 (8-GPU)",gen:1,type:"base",cpuC:"4P+4E",gpuC:8,sc:110,scS:"★",mc:458,mcS:"★",r23sc:1535,r23scS:"★",r23mc:7326,r23mcS:"★",snl:2300,snlS:"~",sb:8000,sbS:"~",wle:5800,wleS:"~",cb24g:509,cb24gS:"~",bw:68,ram:16,proc:"5nm N5",tdp:20,trans:16,tops:11,rel:2020,llm:9,ltag:"ls",lnote:"MacBook Air 高配 / Pro 13 吋"},
+ {name:"M1 Pro (16-core)",gen:1,type:"pro",cpuC:"8P+2E",gpuC:16,sc:109,scS:"✅",mc:796,mcS:"✅",r23sc:1527,r23scS:"✅",r23mc:7900,r23mcS:"✅",snl:3979,snlS:"✅",sb:12471,sbS:"✅",wle:9871,wleS:"✅",cb24g:951,cb24gS:"~",bw:200,ram:32,proc:"5nm N5P",tdp:30,trans:33.7,tops:11,rel:2021,llm:22,ltag:"ls",lnote:"14B 可跑，慢"},
+ {name:"M1 Max (32-core)",gen:1,type:"max",cpuC:"8P+2E",gpuC:32,sc:111,scS:"✅",mc:789,mcS:"✅",r23sc:1527,r23scS:"★",r23mc:12352,r23mcS:"★",snl:7412,snlS:"✅",sb:22583,sbS:"✅",wle:19876,wleS:"✅",cb24g:4180,cb24gS:"~",bw:400,ram:64,proc:"5nm N5P",tdp:60,trans:57,tops:11,rel:2021,llm:50,ltag:"lf",lnote:"64B 可跑"},
+ {name:"M1 Ultra (64-core)",gen:1,type:"ultra",cpuC:"16P+4E",gpuC:64,sc:null,scS:"n/a",mc:1625,mcS:"✅",r23sc:1520,r23scS:"★",r23mc:23314,r23mcS:"★",snl:10731,snlS:"✅",sb:36712,sbS:"✅",wle:29343,wleS:"✅",cb24g:3331,cb24gS:"★",bw:800,ram:128,proc:"5nm N5P",tdp:215,trans:114,tops:11,rel:2022,llm:100,ltag:"lf",lnote:"70B 流暢（無硬體 RT）"},
+ {name:"M2 (8-GPU)",gen:2,type:"base",cpuC:"4P+4E",gpuC:8,sc:119,scS:"★",mc:570,mcS:"~",r23sc:1672,r23scS:"★",r23mc:8200,r23mcS:"~",snl:2400,snlS:"~",sb:8400,sbS:"~",wle:6000,wleS:"~",cb24g:807,cb24gS:"~",bw:100,ram:24,proc:"5nm N4P",tdp:22,trans:20,tops:15.8,rel:2022,llm:14,ltag:"ls",lnote:"MacBook Air 基礎款，8-GPU"},
+ {name:"M2 (10-GPU)",gen:2,type:"base",cpuC:"4P+4E",gpuC:10,sc:119,scS:"★",mc:582,mcS:"★",r23sc:1672,r23scS:"★",r23mc:8667,r23mcS:"★",snl:3000,snlS:"~",sb:10500,sbS:"~",wle:7500,wleS:"~",cb24g:942,cb24gS:"~",bw:100,ram:24,proc:"5nm N4P",tdp:22,trans:20,tops:15.8,rel:2022,llm:14,ltag:"ls",lnote:"MacBook Air 高配 / Pro 13 吋"},
+ {name:"M2 Pro (19-core)",gen:2,type:"pro",cpuC:"8P+4E",gpuC:19,sc:125,scS:"✅",mc:795,mcS:"✅",r23sc:1672,r23scS:"✅",r23mc:15000,r23mcS:"✅",snl:5120,snlS:"✅",sb:16208,sbS:"✅",wle:12727,wleS:"✅",cb24g:2299,cb24gS:"~",bw:200,ram:32,proc:"4nm N4P",tdp:30,trans:40,tops:15.8,rel:2023,llm:28,ltag:"lo",lnote:"14B–32B"},
+ {name:"M2 Max (38-core)",gen:2,type:"max",cpuC:"8P+4E",gpuC:38,sc:122,scS:"✅",mc:1022,mcS:"✅",r23sc:1672,r23scS:"★",r23mc:15139,r23mcS:"★",snl:9413,snlS:"✅",sb:30427,sbS:"✅",wle:24969,wleS:"✅",cb24g:5533,cb24gS:"~",bw:400,ram:96,proc:"4nm N4P",tdp:60,trans:67,tops:15.8,rel:2023,llm:55,ltag:"lf",lnote:"96GB，CP 值王"},
+ {name:"M2 Ultra (76-core)",gen:2,type:"ultra",cpuC:"16P+8E",gpuC:76,sc:126,scS:"✅",mc:1918,mcS:"✅",r23sc:1672,r23scS:"★",r23mc:29530,r23mcS:"★",snl:15560,snlS:"~",sb:53200,sbS:"~",wle:42600,wleS:"~",cb24g:7332,cb24gS:"★",bw:800,ram:192,proc:"4nm N4P",tdp:295,trans:134,tops:15.8,rel:2023,llm:115,ltag:"lf",lnote:"192GB 超大模型"},
+ {name:"M3 (10-GPU)",gen:3,type:"base",cpuC:"4P+4E",gpuC:10,sc:140,scS:"★",mc:566,mcS:"★",r23sc:1920,r23scS:"★",r23mc:10800,r23mcS:"~",snl:3067,snlS:"★",sb:12000,sbS:"~",wle:9000,wleS:"~",cb24g:3014,cb24gS:"★",bw:102,ram:24,proc:"3nm N3B",tdp:22,trans:25,tops:18,rel:2023,llm:14,ltag:"ls",lnote:"最多 24GB，慢"},
+ {name:"M3 Pro (18-core)",gen:3,type:"pro",cpuC:"6P+6E",gpuC:18,sc:143,scS:"✅",mc:1059,mcS:"✅",r23sc:1978,r23scS:"★",r23mc:14900,r23mcS:"✅",snl:6092,snlS:"✅",sb:22577,sbS:"✅",wle:14001,wleS:"✅",cb24g:5971,cb24gS:"~",bw:150,ram:36,proc:"3nm N3B",tdp:30,trans:37,tops:18,rel:2023,llm:18,ltag:"ls",lnote:"⚠️ 頻寬最差 Pro"},
+ {name:"M3 Max (40-core)",gen:3,type:"max",cpuC:"12P+4E",gpuC:40,sc:141,scS:"★",mc:1682,mcS:"★",r23sc:1950,r23scS:"★",r23mc:24547,r23mcS:"★",snl:12391,snlS:"✅",sb:49656,sbS:"✅",wle:30787,wleS:"✅",cb24g:9964,cb24gS:"★",bw:400,ram:128,proc:"3nm N3B",tdp:60,trans:92,tops:18,rel:2023,llm:60,ltag:"lf",lnote:"128GB Max 筆電"},
+ {name:"M3 Ultra (80-core)",gen:3,type:"ultra",cpuC:"24P+8E",gpuC:80,sc:133,scS:"✅",mc:2753,mcS:"✅",r23sc:1950,r23scS:"★",r23mc:37000,r23mcS:"~",snl:19491,snlS:"✅",sb:73690,sbS:"✅",wle:44759,wleS:"✅",cb24g:23664,cb24gS:"~",bw:819,ram:192,proc:"3nm N3B",tdp:270,trans:184,tops:18,rel:2025,llm:120,ltag:"lf",lnote:"最強本地 AI（現行）"},
+ {name:"M4 (8-GPU)",gen:4,type:"base",cpuC:"4P+6E",gpuC:8,sc:175,scS:"★",mc:848,mcS:"~",r23sc:2202,r23scS:"★",r23mc:11500,r23mcS:"~",snl:3200,snlS:"~",sb:12000,sbS:"~",wle:7612,wleS:"★",cb24g:3204,cb24gS:"~",bw:120,ram:24,proc:"3nm N3E",tdp:20,trans:28,tops:38,rel:2025,llm:20,ltag:"lo",lnote:"MacBook Air 基礎款 $1099，8-GPU"},
+ {name:"M4 (10-GPU)",gen:4,type:"base",cpuC:"4P+6E",gpuC:10,sc:175,scS:"★",mc:860,mcS:"★",r23sc:2202,r23scS:"★",r23mc:12000,r23mcS:"~",snl:4001,snlS:"★",sb:15000,sbS:"~",wle:9807,wleS:"★",cb24g:4005,cb24gS:"~",bw:120,ram:32,proc:"3nm N3E",tdp:25,trans:28,tops:38,rel:2024,llm:20,ltag:"lo",lnote:"Mac mini / MacBook Air 高配"},
+ {name:"M4 Pro (12-core)",gen:4,type:"pro",cpuC:"8P+4E",gpuC:16,sc:172,scS:"✅",mc:1421,mcS:"✅",r23sc:2213,r23scS:"★",r23mc:18574,r23mcS:"★",snl:6944,snlS:"✅",sb:28721,sbS:"✅",wle:16466,wleS:"✅",cb24g:7704,cb24gS:"~",bw:273,ram:48,proc:"3nm N3E",tdp:30,trans:40,tops:38,rel:2024,llm:40,ltag:"lf",lnote:"32B 甜蜜點"},
+ {name:"M4 Pro (14-core)",gen:4,type:"pro",cpuC:"10P+4E",gpuC:20,sc:172,scS:"✅",mc:1678,mcS:"✅",r23sc:2270,r23scS:"★",r23mc:23446,r23mcS:"✅",snl:8075,snlS:"✅",sb:33402,sbS:"✅",wle:19523,wleS:"✅",cb24g:9116,cb24gS:"~",bw:273,ram:48,proc:"3nm N3E",tdp:35,trans:40,tops:38,rel:2024,llm:42,ltag:"lf",lnote:"32B 甜蜜點"},
+ {name:"M4 Max (32-GPU)",gen:4,type:"max",cpuC:"10P+4E",gpuC:32,sc:181,scS:"★",mc:1742,mcS:"★",r23sc:2209,r23scS:"★",r23mc:25000,r23mcS:"~",snl:10860,snlS:"~",sb:48670,sbS:"~",wle:30600,wleS:"~",cb24g:13430,cb24gS:"~",bw:546,ram:128,proc:"3nm N3E",tdp:55,trans:92,tops:38,rel:2024,llm:70,ltag:"lf",lnote:"MacBook Pro 14\" M4 Max 基礎款 / Mac Studio"},
+ {name:"M4 Max (40-GPU)",gen:4,type:"max",cpuC:"12P+4E",gpuC:40,sc:181,scS:"★",mc:2045,mcS:"★",r23sc:2209,r23scS:"★",r23mc:25881,r23mcS:"★",snl:13577,snlS:"★",sb:60843,sbS:"★",wle:38253,wleS:"★",cb24g:16783,cb24gS:"★",bw:546,ram:128,proc:"3nm N3E",tdp:60,trans:92,tops:38,rel:2024,llm:70,ltag:"lf",lnote:"MacBook Pro 16\" M4 Max / Mac Studio 高配"},
+ {name:"M4 Ultra (80-core)",gen:4,type:"ultra",cpuC:"20P+8E",gpuC:80,sc:171,scS:"✅",mc:3139,mcS:"✅",r23sc:2209,r23scS:"★",r23mc:44822,r23mcS:"★",snl:25937,snlS:"✅",sb:90300,sbS:"~",wle:55600,wleS:"~",cb24g:33566,cb24gS:"~",bw:1092,ram:512,proc:"3nm N3E",tdp:250,trans:184,tops:38,rel:2025,llm:140,ltag:"lf",lnote:"512GB，新旗艦"},
+ {name:"M5 (8-GPU)",gen:5,type:"base",cpuC:"4S+6P",gpuC:8,sc:208,scS:"✅",mc:1183,mcS:"✅",r23sc:2399,r23scS:"★",r23mc:15574,r23mcS:"★",snl:4481,snlS:"★",sb:20617,sbS:"~",wle:10308,wleS:"~",cb24g:4806,cb24gS:"~",bw:153,ram:16,proc:"3nm N3P",tdp:30,trans:30,tops:38,rel:2025,llm:35,ltag:"lo",lnote:"MacBook Air 基礎款 $1099，8-GPU"},
+ {name:"M5 (10-GPU)",gen:5,type:"base",cpuC:"4S+6P",gpuC:10,sc:208,scS:"✅",mc:1183,mcS:"✅",r23sc:2399,r23scS:"★",r23mc:15574,r23mcS:"★",snl:5337,snlS:"✅",sb:24534,sbS:"✅",wle:12266,wleS:"✅",cb24g:6008,cb24gS:"~",bw:153,ram:32,proc:"3nm N3P",tdp:30,trans:30,tops:38,rel:2025,llm:35,ltag:"lo",lnote:"MacBook Air 高配 / MacBook Pro 入門，10-GPU"},
+ {name:"M5 Pro (18-core)",gen:5,type:"pro",cpuC:"6S+12P",gpuC:20,sc:201,scS:"★",mc:1732,mcS:"★",r23sc:2399,r23scS:"★",r23mc:24400,r23mcS:"★",snl:10059,snlS:"★",sb:40000,sbS:"~",wle:23400,wleS:"~",cb24g:10769,cb24gS:"~",bw:307,ram:64,proc:"3nm N3P",tdp:40,trans:40,tops:38,rel:2026,llm:60,ltag:"lf",lnote:"32B–64B 甜蜜點"},
+ {name:"M5 Max (32-GPU)",gen:5,type:"max",cpuC:"6S+12P",gpuC:32,sc:200,scS:"★",mc:2158,mcS:"★",r23sc:2399,r23scS:"★",r23mc:27000,r23mcS:"~",snl:11730,snlS:"~",sb:58400,sbS:"~",wle:36700,wleS:"~",cb24g:17727,cb24gS:"~",bw:614,ram:128,proc:"3nm N3P",tdp:70,trans:92,tops:38,rel:2026,llm:100,ltag:"lf",lnote:"MacBook Pro 14\" M5 Max 基礎款"},
+ {name:"M5 Max (40-GPU)",gen:5,type:"max",cpuC:"6S+12P",gpuC:40,sc:200,scS:"★",mc:2178,mcS:"★",r23sc:2399,r23scS:"★",r23mc:28000,r23mcS:"~",snl:14663,snlS:"✅",sb:73000,sbS:"~",wle:45900,wleS:"~",cb24g:22153,cb24gS:"~",bw:614,ram:128,proc:"3nm N3P",tdp:75,trans:92,tops:38,rel:2026,llm:100,ltag:"lf",lnote:"MacBook Pro 14\"/16\" M5 Max 高配"}
+];
+
+// ══════════════════════════════════════════════════════════════════════
+// TABS CONFIG — CB2024/R23 主指標，R15 已移除
+// ══════════════════════════════════════════════════════════════════════
+const TABS={
+ all:{sd:3,cols:[
+  {k:"name",  l:"晶片",         g:"",              sort:false,r:"chip"},
+  {k:"sc",    l:"CB2024 SC",    g:"Cinebench 2024", sort:true,r:"bar",src:"scS",gs:true},
+  {k:"mc",    l:"CB2024 MC",    g:"Cinebench 2024", sort:true,r:"bar",src:"mcS"},
+  {k:"r23sc", l:"R23 SC",       g:"Cinebench R23",  sort:true,r:"bar",src:"r23scS",gs:true},
+  {k:"r23mc", l:"R23 MC",       g:"Cinebench R23",  sort:true,r:"bar",src:"r23mcS"},
+  {k:"snl",   l:"SNL",          g:"3DMark GPU",     sort:true,r:"bar",src:"snlS",  gs:true},
+  {k:"wle",   l:"WLE",          g:"3DMark GPU",     sort:true,r:"bar",src:"wleS"},
+  {k:"bw",    l:"頻寬 GB/s",    g:"記憶體",         sort:true,r:"bar",             gs:true},
+  {k:"ram",   l:"最大 RAM",     g:"記憶體",         sort:true,r:"ram"},
+  {k:"llm",   l:"LLM tok/s",    g:"AI",             sort:true,r:"llm",             gs:true},
+ ]},
+ cpu:{sd:3,cols:[
+  {k:"name",  l:"晶片",    g:"",            sort:false,r:"chip"},
+  {k:"cpuC",  l:"核心",    g:"",            sort:false,r:"text"},
+  {k:"sc",    l:"CB2024 SC",g:"CB2024",     sort:true,r:"bar",src:"scS",  gs:true},
+  {k:"mc",    l:"CB2024 MC",g:"CB2024",     sort:true,r:"bar",src:"mcS"},
+  {k:"r23sc", l:"R23 SC",  g:"Cinebench R23",sort:true,r:"bar",src:"r23scS",gs:true},
+  {k:"r23mc", l:"R23 MC",  g:"Cinebench R23",sort:true,r:"bar",src:"r23mcS"},
+ ]},
+ gpu:{sd:2,cols:[
+  {k:"name",  l:"晶片",              g:"",           sort:false,r:"chip"},
+  {k:"gpuC",  l:"GPU核心",           g:"",           sort:true, r:"text"},
+  {k:"snl",   l:"Steel Nomad Lite",  g:"3DMark",     sort:true, r:"bar",src:"snlS",  gs:true},
+  {k:"sb",    l:"Solar Bay",         g:"3DMark",     sort:true, r:"bar",src:"sbS"},
+  {k:"wle",   l:"Wild Life Extreme", g:"3DMark",     sort:true, r:"bar",src:"wleS"},
+  {k:"cb24g", l:"CB2024 GPU",        g:"Cinebench",  sort:true, r:"bar",src:"cb24gS",gs:true},
+  {k:"bw",    l:"頻寬 GB/s",         g:"LLM 關鍵",   sort:true, r:"bar",             gs:true},
+ ]},
+ spec:{sd:9,cols:[
+  {k:"name",  l:"晶片",    g:"",           sort:false,r:"chip"},
+  {k:"proc",  l:"製程",    g:"製造",        sort:false,r:"proc",             gs:true},
+  {k:"rel",   l:"發布年",  g:"",           sort:true, r:"text"},
+  {k:"trans", l:"電晶體B", g:"",           sort:true, r:"bar",              gs:true},
+  {k:"tops",  l:"NE TOPS", g:"Neural Eng", sort:true, r:"bar",              gs:true},
+  {k:"tdp",   l:"TDP W",   g:"功耗",        sort:true, r:"bar",              gs:true},
+  {k:"bw",    l:"頻寬GB/s",g:"記憶體",      sort:true, r:"bar",              gs:true},
+  {k:"ram",   l:"Max RAM", g:"記憶體",      sort:true, r:"ram"},
+  {k:"cpuC",  l:"CPU核心", g:"規格",        sort:false,r:"text",             gs:true},
+  {k:"gpuC",  l:"GPU核心", g:"規格",        sort:true, r:"text"},
+ ]},
+ ai:{sd:1,cols:[
+  {k:"name",  l:"晶片",         g:"",               sort:false,r:"chip"},
+  {k:"bw",    l:"頻寬 GB/s",    g:"LLM 速度關鍵",    sort:true, r:"bar",  gs:true},
+  {k:"ram",   l:"最大 RAM",     g:"",               sort:true, r:"ram"},
+  {k:"tops",  l:"NE TOPS",      g:"Neural Engine",  sort:true, r:"bar",  gs:true},
+  {k:"llm",   l:"LLM 8B Q4 tok/s",g:"推論速度",    sort:true, r:"llm",  gs:true},
+ ]},
+};
+
+const PC={'5nm N5':'#6366f1','5nm N5P':'#818cf8','5nm N4P':'#8b5cf6',
+  '3nm N3B':'#0ea5e9','3nm N3E':'#06b6d4','3nm N3P':'#f472b6',
+  '14nm Skylake':'#94a3b8','14nm++ CoffLk':'#94a3b8','10nm Ice Lake':'#64748b',
+  '4nm TSMC':'#e879f9','3nm TSMC':'#c026d3','3nm Intel 18A':'#38bdf8'};
+
+function tc(type,gen){
+  if(type==='intel')   return'#64748b';
+  if(type==='mobile')  return'var(--mob)';
+  if(type==='win-arm') return'#e879f9';
+  if(type==='win-intel')return'#38bdf8';
+  if(type==='win-amd') return'#f97316';
+  if(type==='gpu-nvidia')return'#76b900';
+  if(type==='base'&&gen===5)return'var(--m5)';
+  if(type==='base')    return'var(--base)';
+  if(type==='pro')     return'var(--pro)';
+  if(type==='max')     return'var(--mx)';
+  if(type==='ultra')   return'var(--ul)';
+  return'var(--ac2)';
+}
+function st(s){
+  if(s==='✅')return'<span class="stag sok">✅</span>';
+  if(s==='★')return'<span class="stag sstar">★</span>';
+  if(s==='—'||s==='n/a')return'';return'<span class="stag sest">~</span>';
+}
+
+let sCol=3,sDir=-1,curF='all',curT='all',selected=[];
+
+function gF(){return D.filter(c=>{
+  if(curF==='all')return true;
+  if(curF==='apple')return['base','pro','max','ultra'].includes(c.type);
+  if(curF==='windows')return['win-arm','win-intel','win-amd'].includes(c.type);
+  if(curF==='mobile')return c.type==='mobile';
+  if(curF==='nvidia')return c.type==='gpu-nvidia';
+  if(curF==='intel-laptop')return c.type==='win-intel'&&c.tdp<=65;
+  if(curF==='intel-desktop')return c.type==='win-intel'&&c.tdp>=100;
+  if(curF==='amd-laptop')return c.type==='win-amd'&&(c.name.includes('HX')||c.name.includes('AI 9')||c.name.includes('Max'));
+  if(curF==='amd-desktop')return c.type==='win-amd'&&(c.name.includes('9900X')||c.name.includes('9700X')||c.name.includes('9950X')||c.name.includes('9800X'));
+  if(['base','pro','max','ultra','intel','win-arm','win-intel','win-amd','gpu-nvidia'].includes(curF))return c.type===curF;
+  return c.gen===parseInt(curF);
+});}
+
+function render(){
+  const tab=TABS[curT],cols=tab.cols,filt=gF();
+  const mV={};
+  cols.forEach(c=>{if(c.r==='bar')mV[c.k]=Math.max(...filt.map(x=>typeof x[c.k]==='number'?x[c.k]:0));});
+  const sk=cols[sCol]?.k;
+  const sorted=[...filt].sort((a,b)=>{
+    const av=a[sk],bv=b[sk];
+    if(av==null&&bv==null)return 0;if(av==null)return 1;if(bv==null)return-1;
+    if(typeof av==='string')return av.localeCompare(bv)*sDir;return(av-bv)*sDir;
+  });
+  const rankMap={};
+  if(cols[sCol]?.r==='bar'){
+    [...sorted].filter(r=>r[sk]!=null).slice(0,3).forEach((r,i)=>rankMap[r[sk]]=i+1);
+  }
+  document.getElementById('thead').innerHTML=`<tr>
+    <th style="width:20px"></th>
+    ${cols.map((c,i)=>{
+      const iS=i===sCol;
+      const cls=[c.gs?'gs':'',iS?'th-s':''].filter(Boolean).join(' ');
+      return`<th class="${cls||''}" onclick="sb(${i})">
+        ${c.g?`<span class="gl">${c.g}</span>`:''}
+        ${c.l}<span class="si">${c.sort?(iS?(sDir===1?'↑':'↓'):'↕'):''}</span>
+      </th>`;
+    }).join('')}</tr>`;
+
+  document.getElementById('tb').innerHTML=sorted.map((row,ri)=>{
+    const col=tc(row.type,row.gen);const isSel=selected.includes(row.name);
+    return`<tr class="${isSel?'sel-row':''}" style="animation-delay:${ri*.013}s">
+      <td><div class="sel-check ${isSel?'chk':''}" onclick="toggleSel('${row.name}')">${isSel?'✓':''}</div></td>
+      ${cols.map(c=>{
+        const gs=c.gs?' class="tgs"':'';const val=row[c.k];
+        const srcV=c.src?row[c.src]:null;const isEst=srcV==='~';
+        let inn='';
+        if(c.r==='chip'){
+          const gl=row.gen>0?`M${row.gen}`:row.type==='intel'?'Intel':row.type==='mobile'?(row.gen===-2?'iPhone':'Mobile'):row.type==='win-arm'?'ARM PC':row.type==='win-intel'?'Intel Win':row.type==='gpu-nvidia'?'NVIDIA GPU':'AMD Win';
+          inn=`<div class="chip-cell"><div class="cbg" style="background:${col}"></div>
+            <div><span class="cn">${row.name}${tierBadge(row)}</span>
+            <span class="cs">${gl}·${row.type.toUpperCase()}·${row.proc}</span></div></div>`;
+        } else if(c.r==='text'){
+          inn=`<span class="st">${val}${c.k==='gpuC'?' core':''}</span>`;
+        } else if(c.r==='bar'){
+          if(val==null||srcV==='—'||srcV==='n/a'){inn=`<span class="na-c">—</span>`;}
+          else{
+            const pct=mV[c.k]>0?Math.round(val/mV[c.k]*100):0;
+            const rk=rankMap[val];const rkCls=c.k===sk&&rk?` rk${rk}`:'';
+            inn=`<div class="bwrap"><div class="bb"><div class="bf" style="width:${pct}%;background:${col};opacity:${isEst?.5:1}"></div></div>
+              <span class="bv${isEst?' ev':''}${rkCls}" style="color:${isEst?'var(--mu)':col}">${val.toLocaleString()}${srcV?st(srcV):''}</span></div>`;
+          }
+        } else if(c.r==='ram'){inn=`<span class="ram-b">${val} GB</span>`;}
+        else if(c.r==='llm'){
+          inn=`<div class="llm-w"><span class="lspd">${val} tok/s</span><br><span class="ltag ${row.ltag}">${row.lnote}</span></div>`;
+        } else if(c.r==='proc'){
+          const pc=PC[val]||'#666';
+          inn=`<span class="bp" style="background:${pc}22;color:${pc};border:1px solid ${pc}44">${val}</span>`;
+        }
+        return`<td${gs}>${inn}</td>`;
+      }).join('')}
+    </tr>`;
+  }).join('');
+}
+function sb(i){if(!TABS[curT].cols[i].sort)return;if(sCol===i)sDir*=-1;else{sCol=i;sDir=-1;}render();}
+
+// Tier badge
+const TIER={
+  'intel':'#64748b','mobile':'#fb923c',
+  'win-arm':'#e879f9','win-intel':'#38bdf8','win-amd':'#f97316','gpu-nvidia':'#76b900',
+  'base-1':'#c084fc','base-2':'#c084fc','base-3':'#c084fc','base-4':'#c084fc','base-5':'#f472b6',
+  'pro':'#60a5fa','max':'#34d399','ultra':'#fbbf24'
+};
+const TIER_LABEL={
+  'intel':'LEGACY','mobile':'Mobile',
+  'win-arm':'ARM PC','win-intel':'Intel Win','win-amd':'AMD Win','gpu-nvidia':'NVIDIA GPU',
+  'base-1':'入門','base-2':'入門','base-3':'入門','base-4':'入門','base-5':'入門',
+  'pro':'創作','max':'專業','ultra':'工作站'
+};
+function tierKey(d){return d.type==='base'?`base-${d.gen}`:d.type;}
+function tierBadge(d){
+  const k=tierKey(d),c=TIER[k]||'#666',l=TIER_LABEL[k]||'';
+  if(!l)return'';
+  return`<span class="tier-b" style="background:${c}22;color:${c};border:1px solid ${c}44">${l}</span>`;
+}
+
+// Winner Cards with gen delta
+function renderWinners(){
+  const cats=[
+    {label:'最快 CB2024 SC',key:'sc', icon:'⚡',color:'var(--m5)'},
+    {label:'最快 R23 MC',   key:'r23mc',icon:'🖥',color:'var(--pro)'},
+    {label:'最快 GPU SNL',  key:'snl',icon:'🎮',color:'var(--mx)'},
+    {label:'最大記憶體',    key:'ram',icon:'💾',color:'var(--ul)', noGen:true},
+    {label:'最快 LLM 頻寬', key:'bw', icon:'🤖',color:'var(--ac2)'},
+  ];
+  document.getElementById('winners').innerHTML=cats.map(c=>{
+    const best=D.filter(d=>d[c.key]!=null).sort((a,b)=>b[c.key]-a[c.key])[0];
+    const sfx=c.key==='ram'?' GB':c.key==='bw'?' GB/s':'';
+    let delta='';
+    if(!c.noGen && best.gen > 0){
+      const prevGenNum = best.gen - 1;
+      const prev=D.filter(d=>d[c.key]!=null&&d.type===best.type&&d.gen===prevGenNum).sort((a,b)=>b[c.key]-a[c.key])[0];
+      if(prev&&prev[c.key]>0){
+        const pct=Math.round((best[c.key]-prev[c.key])/prev[c.key]*100);
+        if(pct!==0)delta=`<div class="wcard-delta" style="background:rgba(52,211,153,.1);color:#34d399">+${pct}% vs M${prevGenNum}</div>`;
+      }
+    }
+    return`<div class="wcard" style="color:${c.color};border-color:${c.color}33">
+      <div class="wcard-icon">${c.icon}</div>
+      <div class="wcard-label">${c.label}</div>
+      <div class="wcard-chip">${best.name}</div>
+      <div class="wcard-score">${best[c.key].toLocaleString()}${sfx}</div>
+      ${delta}
+    </div>`;
+  }).join('');
+}
+
+// Comparison
+function toggleSel(name){
+  if(selected.includes(name))selected=selected.filter(x=>x!==name);
+  else if(selected.length<2)selected.push(name);
+  else selected=[selected[1],name];
+  updateSelUI();render();
+}
+function clearSel(){selected=[];updateSelUI();render();}
+function updateSelUI(){
+  const cnt=document.getElementById('cmpCount');
+  cnt.textContent=selected.length===0?'勾選 2 個晶片對比':
+    selected.length===1?`已選 ${selected[0]}，再選一個`:
+    `已選: ${selected[0]} vs ${selected[1]}`;
+  document.getElementById('cmpBtn').disabled=selected.length!==2;
+  // sticky bar
+  const bar=document.getElementById('sticky-cmp');
+  if(selected.length===2){
+    const [a,b]=[D.find(d=>d.name===selected[0]),D.find(d=>d.name===selected[1])];
+    document.getElementById('sn1').textContent=selected[0];
+    document.getElementById('sd1').style.background=tc(a.type,a.gen);
+    document.getElementById('sn2').textContent=selected[1];
+    document.getElementById('sd2').style.background=tc(b.type,b.gen);
+    bar.classList.add('show');
+  } else {
+    bar.classList.remove('show');
+  }
+}
+function openCompare(){
+  const [a,b]=[D.find(d=>d.name===selected[0]),D.find(d=>d.name===selected[1])];
+  if(!a||!b)return;
+  const c1=tc(a.type,a.gen),c2=tc(b.type,b.gen);
+  document.getElementById('cmpN1').textContent=a.name;
+  document.getElementById('cmpN1').style.color=c1;
+  document.getElementById('cmpN2').textContent=b.name;
+  document.getElementById('cmpN2').style.color=c2;
+  drawRadar(a,b,c1,c2);renderCmpStats(a,b,c1,c2);
+  document.getElementById('cmp-modal').classList.add('show');
+}
+function closeCompare(){document.getElementById('cmp-modal').classList.remove('show');}
+
+const RD=[
+  {key:'sc',   label:'CB2024 SC',scale:d=>d.sc||0},
+  {key:'r23sc',label:'R23 SC',   scale:d=>d.r23sc||0},
+  {key:'r15mc',label:'R15 MC',   scale:d=>d.r15mc||0},
+  {key:'snl',  label:'GPU SNL',  scale:d=>d.snl||0},
+  {key:'bw',   label:'頻寬',     scale:d=>d.bw},
+  {key:'ram',  label:'Max RAM',  scale:d=>d.ram},
+];
+function drawRadar(a,b,c1,c2){
+  const mxV=RD.map(d=>Math.max(...D.map(x=>d.scale(x)||0)));
+  const N=RD.length,CX=125,CY=125,R=90;
+  const ang=i=>Math.PI*(-0.5+2*i/N);
+  const pt=(v,max,i)=>{const r=R*Math.max(0,Math.min(1,(v||0)/max)),a=ang(i);return[CX+r*Math.cos(a),CY+r*Math.sin(a)];};
+  const poly=d=>RD.map((dim,i)=>pt(dim.scale(d),mxV[i],i).join(',')).join(' ');
+  let g='',ax='';
+  for(let r=.25;r<=1;r+=.25){
+    const ps=RD.map((_,i)=>{const a=ang(i);return`${CX+R*r*Math.cos(a)},${CY+R*r*Math.sin(a)}`;}).join(' ');
+    g+=`<polygon points="${ps}" fill="none" stroke="#21213a" stroke-width="1"/>`;
+  }
+  ax=RD.map((d,i)=>{
+    const [x,y]=[CX+R*Math.cos(ang(i)),CY+R*Math.sin(ang(i))];
+    const [lx,ly]=[CX+(R+17)*Math.cos(ang(i)),CY+(R+17)*Math.sin(ang(i))];
+    return`<line x1="${CX}" y1="${CY}" x2="${x}" y2="${y}" stroke="#21213a" stroke-width="1"/>
+      <text x="${lx}" y="${ly}" fill="#4a4a6a" font-size="8" text-anchor="middle" dominant-baseline="middle" font-family="Space Mono">${d.label}</text>`;
+  }).join('');
+  const dots=RD.map((d,i)=>{
+    const [ax2,ay]=pt(d.scale(a),mxV[i],i),[bx,by]=pt(d.scale(b),mxV[i],i);
+    return`<circle cx="${ax2}" cy="${ay}" r="3.5" fill="${c1}" stroke="var(--sf)" stroke-width="1.5"/>
+           <circle cx="${bx}" cy="${by}" r="3.5" fill="${c2}" stroke="var(--sf)" stroke-width="1.5"/>`;
+  }).join('');
+  document.getElementById('radarWrap').innerHTML=`<svg width="250" height="250" viewBox="0 0 250 250">
+    ${g}${ax}
+    <polygon points="${poly(a)}" fill="${c1}" fill-opacity=".2" stroke="${c1}" stroke-width="2"/>
+    <polygon points="${poly(b)}" fill="${c2}" fill-opacity=".2" stroke="${c2}" stroke-width="2"/>
+    ${dots}</svg>`;
+}
+function renderCmpStats(a,b,c1,c2){
+  const rows=[
+    {l:'CB2024 SC',k:'sc'},{l:'CB2024 MC',k:'mc'},
+    {l:'R23 SC',k:'r23sc'},{l:'R23 MC',k:'r23mc'},
+    {l:'3DMark SNL',k:'snl'},{l:'3DMark WLE',k:'wle'},
+    {l:'頻寬 GB/s',k:'bw'},{l:'最大 RAM',k:'ram'},
+    {l:'NE/NPU TOPS',k:'tops'},{l:'TDP W',k:'tdp',lower:true},
+  ];
+  document.getElementById('cmpStats').innerHTML=rows.map(r=>{
+    const av=a[r.k],bv=b[r.k];if(av==null||bv==null)return'';
+    const aW=r.lower?av<bv:av>bv,bW=r.lower?bv<av:bv>av;
+    const pct=Math.round(Math.abs(av-bv)/Math.max(av,bv)*100);
+    return`<div class="stat-row">
+      <span class="stat-val-l ${aW?'win':'lose'}" style="color:${aW?c1:'var(--mu)'}">${av.toLocaleString()}${aW&&pct>0?`<span style="font-size:8px"> +${pct}%</span>`:''}</span>
+      <span class="stat-label">${r.l}</span>
+      <span class="stat-val-r ${bW?'win':'lose'}" style="color:${bW?c2:'var(--mu)'}">${bv.toLocaleString()}${bW&&pct>0?`<span style="font-size:8px"> +${pct}%</span>`:''}</span>
+    </div>`;
+  }).join('');
+}
+document.getElementById('cmp-modal').addEventListener('click',e=>{if(e.target.id==='cmp-modal')closeCompare();});
+
+// LLM Platform filter
+let llmPF='all';
+document.getElementById('llmPlatFilter').addEventListener('click',e=>{
+  const btn=e.target.closest('.llm-pf');if(!btn)return;
+  llmPF=btn.dataset.p;
+  document.querySelectorAll('.llm-pf').forEach(b=>b.classList.toggle('active',b.dataset.p===llmPF));
+  calcLLM();
+});
+
+// Speed tier helper
+function speedTier(tok){
+  if(tok>=100)return{icon:'⚡',label:'極速',cls:'st-ultra'};
+  if(tok>=50) return{icon:'🚀',label:'快速',cls:'st-fast'};
+  if(tok>=20) return{icon:'💬',label:'流暢',cls:'st-ok'};
+  if(tok>=8)  return{icon:'🐌',label:'可用',cls:'st-slow'};
+  return       {icon:'🐢',label:'極慢',cls:'st-bad'};
+}
+
+// RAM bar color
+function ramBarColor(pct){
+  if(pct<=50) return'#34d399';
+  if(pct<=80) return'#fbbf24';
+  return '#f87171';
+}
+
+// Arch badge per type
+function archBadge(c){
+  const m={
+    'base':'Apple GPU','pro':'Apple GPU','max':'Apple GPU','ultra':'Apple GPU',
+    'gpu-nvidia':'CUDA VRAM','win-amd':c.name.includes('Max')||c.name.includes('AI Max')?'ROCm GPU':
+                              c.name.includes('HX 370')||c.name.includes('AI 9')?'ROCm iGPU':'CPU-only',
+    'win-arm':'CPU-only','win-intel':'CPU-only','intel':'CPU-only','mobile':'NPU/GPU'
+  };
+  const col={
+    'Apple GPU':'#34d399','CUDA VRAM':'#76b900','ROCm GPU':'#f97316',
+    'ROCm iGPU':'#fb923c','CPU-only':'#ef4444','NPU/GPU':'#a78bfa'
+  };
+  const label=(m[c.type]||'GPU');
+  const color=col[label]||'#666';
+  return`<span style="font-size:9px;background:${color}22;color:${color};border:1px solid ${color}44;border-radius:3px;padding:1px 5px;white-space:nowrap">${label}</span>`;
+}
+
+// LLM Calculator
+function calcLLM(){
+  const sel   = document.getElementById('modelSel').value;
+  const bpw   = parseFloat(document.getElementById('quantSel').value)||0.5;
+  const isCust= sel==='custom,custom';
+  document.getElementById('cg1').style.display=isCust?'block':'none';
+  document.getElementById('cg2').style.display=isCust?'block':'none';
+  let total,active;
+  if(isCust){
+    total =parseFloat(document.getElementById('customB').value)||30;
+    active=parseFloat(document.getElementById('customA').value)||total;
+  }else{[total,active]=sel.split(',').map(parseFloat);}
+  const isMoE=active<total;
+  const memGB=total*bpw;
+  const spdGB=active*bpw;
+
+  // Platform filter
+  const pfMap={
+    all:()=>true,
+    apple:c=>['base','pro','max','ultra'].includes(c.type),
+    nvidia:c=>c.type==='gpu-nvidia',
+    amd:c=>c.type==='win-amd',
+    arm:c=>c.type==='win-arm',
+    intel:c=>c.type==='win-intel'||c.type==='intel'
+  };
+  const pfFn=pfMap[llmPF]||pfMap.all;
+
+  const results=D.filter(pfFn).map(c=>{
+    const usable=c.ram*0.70;
+    const ok=memGB<=usable;
+    const eff=c.llmEff!==undefined?c.llmEff:
+      c.type==='gpu-nvidia'?0.95:c.type==='win-amd'?0.85:
+      c.type==='win-arm'?0.20:c.type==='win-intel'||c.type==='intel'?0.05:
+      c.type==='mobile'?0.30:1.0;
+    const tok=ok?Math.round(c.bw*0.82/spdGB*eff):0;
+    return{...c,ok,tok};
+  }).sort((a,b)=>b.tok-a.tok);
+
+  const runnable=results.filter(r=>r.ok);
+  const cantRun=results.filter(r=>!r.ok);
+  const mx=Math.max(...runnable.map(r=>r.tok),1);
+
+  // Sweet spot per platform category
+  const sweetCats=[
+    {types:['base','pro','max','ultra'],label:'Apple 推薦'},
+    {types:['gpu-nvidia'],label:'NVIDIA 推薦'},
+    {types:['win-amd'],label:'AMD 推薦'},
+  ];
+  const sweetMap={};
+  sweetCats.forEach(cat=>{
+    const cand=runnable.filter(r=>cat.types.includes(r.type)&&r.tok>=15);
+    if(cand.length>0)sweetMap[cand[0].name]=cat.label;
+  });
+
+  // Time to generate 500 words estimate
+  const words500tok=650; // ~1.3 tokens per word
+  const bestTok=runnable[0]?.tok||0;
+  const timeStr=bestTok>0?`${(words500tok/bestTok).toFixed(1)}s`:'—';
+
+  // Info bar
+  const infoBar=document.getElementById('llm-info-bar');
+  infoBar.style.display='flex';
+  infoBar.style.cssText='display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 14px;background:var(--sf);border:1px solid var(--bd);border-radius:8px;margin-bottom:14px;font-family:"Space Mono",monospace;font-size:10px;color:var(--mu)';
+  infoBar.innerHTML=`
+    <span style="color:var(--tx);font-weight:700">${total}B params ${isMoE?`<span style="color:#fbbf24">⚡ MoE ${active}B active</span>`:''}</span>
+    <span style="background:var(--bd);padding:2px 8px;border-radius:4px">需 <strong style="color:var(--tx)">${memGB.toFixed(1)} GB</strong> 記憶體</span>
+    <span style="background:var(--bd);padding:2px 8px;border-radius:4px">計算速度按 <strong style="color:var(--ac)">${spdGB.toFixed(1)} GB/token</strong></span>
+    <span style="background:var(--bd);padding:2px 8px;border-radius:4px">最快裝置生成500字 ≈ <strong style="color:#34d399">${timeStr}</strong></span>
+    <span style="background:var(--bd);padding:2px 8px;border-radius:4px">可運行: <strong style="color:var(--tx)">${runnable.length}</strong> / ${results.length}</span>
+  `;
+
+  // Speed tier legend
+  let html=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-family:'Space Mono',monospace;font-size:9px">
+    <span class="st-ultra" style="padding:2px 7px;border-radius:4px">⚡ 100+ 極速</span>
+    <span class="st-fast"  style="padding:2px 7px;border-radius:4px">🚀 50-100 快速</span>
+    <span class="st-ok"    style="padding:2px 7px;border-radius:4px">💬 20-50 流暢</span>
+    <span class="st-slow"  style="padding:2px 7px;border-radius:4px">🐌 8-20 可用</span>
+    <span class="st-bad"   style="padding:2px 7px;border-radius:4px">🐢 &lt;8 極慢</span>
+  </div><div class="llm-list">`;
+
+  if(runnable.length){
+    html+=runnable.map((c,idx)=>{
+      const col=tc(c.type,c.gen);
+      const pct=Math.round(c.tok/mx*100);
+      const tier=speedTier(c.tok);
+      const memPct=(memGB/c.ram*100);
+      const memPctD=memPct.toFixed(0);
+      const barColor=ramBarColor(memPct);
+      const sweetLabel=sweetMap[c.name];
+      const isSweet=!!sweetLabel;
+      // RAM label differs for NVIDIA (VRAM)
+      const ramLabel=c.type==='gpu-nvidia'?`${c.ram}GB VRAM`:`${c.ram}GB RAM`;
+      // Context: chars/s
+      const charsS=(c.tok*3.5).toFixed(0);
+      return`<div class="llm-row${isSweet?' sweet':''}">
+        <div class="llr-left">
+          <div class="tier-dot" style="background:${col}"></div>
+          <div class="llr-info">
+            <div class="llr-name-row">
+              <span class="llr-cname">${c.name}</span>
+              ${archBadge(c)}
+              ${isSweet?`<span class="sweet-badge">${sweetLabel}⭐</span>`:''}
+            </div>
+            <div class="llr-ram-bar-wrap">
+              <div class="llr-ram-bar" style="width:${Math.min(memPct,100).toFixed(0)}%;background:${barColor};opacity:.7"></div>
+            </div>
+          </div>
+        </div>
+        <div class="llr-right">
+          <div class="llr-spd-wrap">
+            <div class="llr-bar-wrap"><div class="llr-bar" style="width:${pct}%;background:${col}"></div></div>
+            <span class="llr-tok ${tier.cls}">${c.tok} tok/s</span>
+            <span class="llr-tier-icon">${tier.icon}</span>
+          </div>
+          <div class="llr-meta">${ramLabel} · ${memPctD}% · ${charsS} 字/s</div>
+        </div>
+      </div>`;
+    }).join('');
+  }else{
+    html+=`<div style="padding:20px;text-align:center;color:var(--mu);font-family:'Space Mono',monospace;font-size:11px">此平台無裝置可運行此模型（RAM/VRAM 不足）</div>`;
+  }
+
+  if(cantRun.length){
+    html+=`</div><details style="margin-top:12px"><summary style="cursor:pointer;font-family:'Space Mono',monospace;font-size:10px;color:var(--mu);padding:6px;border:1px solid var(--bd);border-radius:6px;list-style:none">
+      ▶ 顯示 RAM/VRAM 不足的裝置（${cantRun.length} 顆）
+    </summary><div class="llm-list" style="margin-top:8px">`;
+    html+=cantRun.map(c=>{
+      const col=tc(c.type,c.gen);
+      const needGB=(memGB/0.70).toFixed(1);
+      const ramLabel=c.type==='gpu-nvidia'?`需 ${needGB}GB VRAM`:`需 ${needGB}GB RAM`;
+      return`<div class="llm-row cant" style="opacity:.55">
+        <div class="llr-left">
+          <div class="tier-dot" style="background:${col}"></div>
+          <div class="llr-info">
+            <div class="llr-name-row"><span class="llr-cname">${c.name}</span>${archBadge(c)}</div>
+            <div class="llr-ram-bar-wrap"><div class="llr-ram-bar" style="width:100%;background:#ef4444;opacity:.4"></div></div>
+          </div>
+        </div>
+        <div class="llr-right">
+          <div class="llr-spd-wrap"><div class="llr-bar-wrap"></div><span style="color:var(--mu);font-size:11px">—</span></div>
+          <div class="llr-meta" style="color:#ef4444">${ramLabel}（現有 ${c.ram}GB）</div>
+        </div>
+      </div>`;
+    }).join('');
+    html+=`</div></details>`;
+  }else{
+    html+='</div>';
+  }
+
+  document.getElementById('calcResults').innerHTML=html;
+}
+
+// Generation Chart — type toggles state
+const GEN_TYPES=['base','pro','max','ultra'];
+const GEN_HEX={'base':'#c084fc','pro':'#60a5fa','max':'#34d399','ultra':'#fbbf24'};
+const GEN_LABEL={'base':'BASE','pro':'PRO','max':'MAX','ultra':'ULTRA'};
+let genActiveTypes=new Set(GEN_TYPES);
+let genCurKey='r23mc';
+
+function initGenToggles(){
+  const wrap=document.getElementById('genTypeToggles');
+  GEN_TYPES.forEach(type=>{
+    const hex=GEN_HEX[type];
+    const btn=document.createElement('button');
+    btn.dataset.gt=type;
+    btn.style.cssText=`padding:3px 11px;border-radius:4px;border:1px solid ${hex};background:${hex}22;color:${hex};font-family:'Space Mono',monospace;font-size:9px;cursor:pointer;transition:all .15s;font-weight:700`;
+    btn.textContent=GEN_LABEL[type];
+    btn.onclick=()=>{
+      if(genActiveTypes.has(type)){
+        if(genActiveTypes.size===1)return;// 至少保留一條
+        genActiveTypes.delete(type);
+        btn.style.background='transparent';btn.style.color='#4a4a6a';btn.style.borderColor='#21213a';
+      } else {
+        genActiveTypes.add(type);
+        btn.style.background=`${hex}22`;btn.style.color=hex;btn.style.borderColor=hex;
+      }
+      drawGenChart(genCurKey);
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+// Generation Chart — readable version with anti-overlap labels
+function drawGenChart(key){
+  genCurKey=key;
+  document.querySelectorAll('.gen-tab').forEach(t=>t.classList.toggle('active',t.dataset.gk===key));
+  const types=GEN_TYPES.filter(t=>genActiveTypes.has(t));
+  const hexfn=t=>GEN_HEX[t];
+  const labels=GEN_LABEL;
+  const gens=[1,2,3,4,5];
+  const data=types.map(type=>
+    gens.map(gen=>{
+      const chips=D.filter(c=>c.type===type&&c.gen===gen&&c[key]!=null&&!c.noGenChart);
+      return chips.length?Math.max(...chips.map(c=>c[key])):null;
+    })
+  );
+  const all=data.flat().filter(v=>v!=null);if(!all.length)return;
+  const rawMax=Math.max(...all),rawMin=Math.min(...all);
+  const fmtV=v=>Math.round(v).toLocaleString();
+
+  // Dynamic scale: 根據可見曲線自動計算上下限
+  // 若只剩一個資料點，上下各加10%；否則留8%邊距
+  const span=rawMax-rawMin||rawMax*0.2;
+  const pad=span*0.12;
+  // 下限：若最小值 > span*0.4，就從 rawMin 往下縮，否則從 0 開始
+  const botV= rawMin > span*0.4 ? Math.max(0, rawMin-pad) : 0;
+  const topV= rawMax + pad;
+  const scaleRange= topV - botV;
+  // Y 轉換：從 botV(底) 到 topV(頂)
+  const toY=(v,cH,PT)=> PT + cH - ((v-botV)/scaleRange)*cH;
+
+  // Canvas dimensions — taller for label breathing room
+  const W=700,H=300,PL=64,PR=32,PT=36,PB=58,cW=W-PL-PR,cH=H-PT-PB;
+  const xS=cW/(gens.length-1);
+
+  // Pre-compute all dot (x,y) positions
+  const allDots=[];// {ti, gi, x, y, v, hex, type}
+  types.forEach((type,ti)=>{
+    const hex=hexfn(type);
+    data[ti].forEach((v,gi)=>{
+      if(v==null)return;
+      allDots.push({ti,gi,x:PL+gi*xS, y:toY(v,cH,PT), v, hex, type});
+    });
+  });
+
+  // Anti-overlap: for each generation column, sort dots by Y and push labels away from each other
+  function resolveLabels(dots){
+    const MIN_GAP=13;// px between label baselines
+    const result=dots.map(d=>({...d, ly:d.y-14}));// default: label 14px above dot
+    // group by generation column
+    const byCol={};
+    result.forEach(d=>{
+      (byCol[d.gi]||(byCol[d.gi]=[])).push(d);
+    });
+    Object.values(byCol).forEach(col=>{
+      col.sort((a,b)=>a.ly-b.ly);
+      // push downward pass
+      for(let i=1;i<col.length;i++){
+        const prev=col[i-1],cur=col[i];
+        if(cur.ly-prev.ly<MIN_GAP) cur.ly=prev.ly+MIN_GAP;
+      }
+      // push upward pass (don't go above PT-2)
+      for(let i=col.length-2;i>=0;i--){
+        const next=col[i+1],cur=col[i];
+        if(next.ly-cur.ly<MIN_GAP) cur.ly=next.ly-MIN_GAP;
+      }
+      col.forEach(d=>{d.ly=Math.max(d.ly, PT-2);});
+    });
+    return result;
+  }
+  const resolved=resolveLabels(allDots);
+
+  let areas='',lines='',dotsHtml='',lgnd='';
+  types.forEach((type,ti)=>{
+    const hex=hexfn(type);
+    const xys=data[ti].map((v,i)=>v!=null?[PL+i*xS, toY(v,cH,PT)]:null);
+    const valid=xys.filter(Boolean);if(!valid.length)return;
+
+    // filled area (subtle)
+    const topPts=xys.map((p,i)=>p?`${p[0].toFixed(1)},${p[1].toFixed(1)}`:`${(PL+i*xS).toFixed(1)},${(PT+cH).toFixed(1)}`).join(' ');
+    const fx=valid[0][0],lx=valid[valid.length-1][0];
+    areas+=`<polygon points="${topPts} ${lx.toFixed(1)},${(PT+cH).toFixed(1)} ${fx.toFixed(1)},${(PT+cH).toFixed(1)}" fill="${hex}" opacity="0.08"/>`;
+
+    // smooth line using cubic bezier
+    let pd='';
+    const pts=xys.filter(Boolean);
+    pts.forEach((p,i)=>{
+      if(i===0){pd=`M${p[0].toFixed(1)},${p[1].toFixed(1)}`;return;}
+      const prev=pts[i-1];
+      const cx=(prev[0]+p[0])/2;
+      pd+=` C${cx.toFixed(1)},${prev[1].toFixed(1)} ${cx.toFixed(1)},${p[1].toFixed(1)} ${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+    });
+    lines+=`<path d="${pd}" fill="none" stroke="${hex}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>`;
+
+    // M4→M5 delta badge (right of M5 dot)
+    const v4=data[ti][3],v5=data[ti][4];
+    if(v4&&v5&&xys[4]){
+      const delta=Math.round((v5-v4)/v4*100);
+      const sign=delta>=0?'+':'';
+      dotsHtml+=`<rect x="${(xys[4][0]+9).toFixed(1)}" y="${(xys[4][1]-8).toFixed(1)}" width="34" height="14" rx="3" fill="${hex}" opacity="0.15"/>
+        <text x="${(xys[4][0]+26).toFixed(1)}" y="${(xys[4][1]+4).toFixed(1)}" fill="${hex}" font-size="9" text-anchor="middle" font-family="Space Mono,monospace" font-weight="700">${sign}${delta}%</text>`;
+    }
+  });
+
+  // Dots + anti-overlap labels (drawn after all lines)
+  resolved.forEach(d=>{
+    const lbl=fmtV(d.v);
+    // connector line from label to dot (if label moved)
+    if(Math.abs(d.ly-(d.y-14))>2){
+      dotsHtml+=`<line x1="${d.x.toFixed(1)}" y1="${(d.y-6).toFixed(1)}" x2="${d.x.toFixed(1)}" y2="${(d.ly+3).toFixed(1)}" stroke="${d.hex}" stroke-width="0.7" opacity="0.35"/>`;
+    }
+    dotsHtml+=`<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="4.5" fill="${d.hex}" stroke="#07070f" stroke-width="2"/>
+      <text x="${d.x.toFixed(1)}" y="${d.ly.toFixed(1)}" fill="${d.hex}" font-size="9.5" text-anchor="middle" font-family="Space Mono,monospace" font-weight="700">${lbl}</text>`;
+  });
+
+  // Legend — centred at bottom with rounded rect backgrounds
+  const typesWithData=types.filter((_,ti)=>data[ti].some(v=>v!=null));
+  const lgndTotalW=typesWithData.length*100-12;
+  const lgndX=(W-lgndTotalW)/2;
+  typesWithData.forEach((type,i)=>{
+    const hex=hexfn(type);const lx=lgndX+i*100;const ly=H-20;
+    lgnd+=`<rect x="${lx-4}" y="${ly-11}" width="78" height="16" rx="4" fill="${hex}" opacity="0.1"/>
+      <rect x="${lx}" y="${ly-4}" width="12" height="4" rx="2" fill="${hex}"/>
+      <text x="${lx+16}" y="${ly}" fill="${hex}" font-size="9.5" font-family="Space Mono,monospace" font-weight="700">${labels[type]}</text>`;
+  });
+
+  // X axis labels
+  const xAx=gens.map((g,i)=>{
+    const cx=PL+i*xS;
+    return`<line x1="${cx.toFixed(1)}" y1="${(PT+cH).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(PT+cH+5).toFixed(1)}" stroke="rgba(33,33,58,.8)" stroke-width="1"/>
+      <text x="${cx.toFixed(1)}" y="${(H-36).toFixed(1)}" fill="#8888aa" font-size="11" text-anchor="middle" font-family="Space Mono,monospace" font-weight="700">M${g}</text>`;
+  }).join('');
+
+  // Y axis grid lines — 從 botV 到 topV 均分 5 條
+  const ySteps=5;
+  const yLn=Array.from({length:ySteps},(_, i)=>{
+    const r=i/(ySteps-1);// 0=底, 1=頂
+    const val=botV+scaleRange*r;
+    const y=PT+cH*(1-r);
+    const lbl=fmtV(Math.round(val));
+    const isBottom=(i===0);
+    // 非零下限時，底線用虛線表示「截斷」
+    const dash=isBottom&&botV>0?' stroke-dasharray="4,3"':'';
+    return`<line x1="${PL}" y1="${y.toFixed(1)}" x2="${(PL+cW).toFixed(1)}" y2="${y.toFixed(1)}" stroke="${isBottom?'rgba(33,33,58,1)':'rgba(33,33,58,.45)'}" stroke-width="1"${dash}/>
+      <text x="${(PL-7).toFixed(1)}" y="${(y+3.5).toFixed(1)}" fill="#55557a" font-size="9" text-anchor="end" font-family="Space Mono,monospace">${lbl}</text>`;
+  }).join('');
+  // 非零下限時，在左側加 // 截斷符號
+  const breakMark=botV>0
+    ?`<text x="${(PL-7).toFixed(1)}" y="${(PT+cH+14).toFixed(1)}" fill="#55557a" font-size="9" text-anchor="end" font-family="Space Mono,monospace">//</text>`
+    :'';
+
+  document.getElementById('genChart').innerHTML=
+    `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:${W}px;overflow:visible">
+      <defs><clipPath id="cc"><rect x="${PL}" y="${PT-4}" width="${cW}" height="${cH+4}"/></clipPath></defs>
+      ${yLn}${breakMark}
+      <g clip-path="url(#cc)">${areas}${lines}</g>
+      ${dotsHtml}${xAx}${lgnd}
+    </svg>`;
+}
+
+document.querySelectorAll('.fb').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.fb').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');curF=b.dataset.f;sCol=TABS[curT].sd;sDir=-1;render();
+}));
+document.querySelectorAll('.gen-tab').forEach(t=>t.addEventListener('click',()=>drawGenChart(t.dataset.gk)));
+
+renderWinners();render();calcLLM();initGenToggles();drawGenChart('r23mc');
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  const isM5=(t.dataset.tab==='m5vs');
+  document.getElementById('mainTable').style.display=isM5?'none':'block';
+  document.getElementById('m5vsSection').style.display=isM5?'block':'none';
+  if(isM5){renderM5Compare();return;}
+  curT=t.dataset.tab;sCol=TABS[curT].sd;sDir=-1;render();
+}));
+
+// M5 comparison renderer
+function renderM5Compare(){
+  const refName = document.getElementById('m5RefSel').value;
+  const metric  = document.getElementById('m5MetricSel').value;
+  const onlyBeat= document.getElementById('m5OnlyBeat').checked;
+  const hideNoData=document.getElementById('m5HideNoData').checked;
+
+  const ref = D.find(d=>d.name===refName);
+  if(!ref){document.getElementById('m5CompareBody').innerHTML='<p style="color:var(--mu)">找不到參考晶片</p>';return;}
+
+  // Metric accessor — llm needs calculation
+  const bpwFixed=0.5; const activeFixed=4; // Gemma4 26B-A4B Q4 as reference
+  function getVal(c){
+    if(metric==='llm'){
+      const eff=c.llmEff!==undefined?c.llmEff:
+        c.type==='gpu-nvidia'?0.95:c.type==='win-amd'?0.85:
+        c.type==='win-arm'?0.20:c.type==='win-intel'||c.type==='intel'?0.05:
+        c.type==='mobile'?0.30:1.0;
+      const spdGB=activeFixed*bpwFixed;
+      return Math.round(c.bw*0.82/spdGB*eff);
+    }
+    return c[metric];
+  }
+
+  const refVal=getVal(ref);
+  if(!refVal){document.getElementById('m5CompareBody').innerHTML='<p style="color:var(--mu)">此參考晶片無該指標數據</p>';return;}
+
+  // Build rows
+  let rows=D.filter(d=>d.name!==refName).map(d=>{
+    const val=getVal(d);
+    const pct=val!=null?Math.round(val/refVal*100):null;
+    return{...d,val,pct};
+  });
+
+  if(hideNoData)rows=rows.filter(r=>r.val!=null);
+  if(onlyBeat)rows=rows.filter(r=>r.pct!=null&&r.pct>100);
+
+  rows.sort((a,b)=>{
+    if(a.pct==null&&b.pct==null)return 0;
+    if(a.pct==null)return 1;if(b.pct==null)return-1;
+    return b.pct-a.pct;
+  });
+
+  // Source quality note for this metric
+  const srcKey={sc:'scS',mc:'mcS',r23mc:'r23mcS',snl:'snlS',bw:null,llm:null}[metric];
+
+  // Platform category labels
+  function platLabel(c){
+    if(['base','pro','max','ultra'].includes(c.type))return`M${c.gen} ${c.type}`;
+    if(c.type==='mobile')return c.gen===-2?'iPhone':'Android';
+    if(c.type==='gpu-nvidia')return'NVIDIA GPU';
+    if(c.type==='win-arm')return'ARM PC';
+    if(c.type==='win-intel')return'Intel Win';
+    if(c.type==='win-amd')return'AMD';
+    return'Intel';
+  }
+
+  const metricLabel={sc:'CB2024 SC',mc:'CB2024 MC',r23mc:'R23 MC',snl:'SNL',bw:'頻寬',llm:'LLM tok/s'}[metric];
+  const maxPct=Math.max(...rows.filter(r=>r.pct!=null).map(r=>r.pct),150);
+  const scaleMax=Math.max(maxPct*1.05,150);
+
+  // Header info
+  let html=`
+  <div style="display:flex;align-items:center;gap:16px;padding:10px 14px;background:var(--sf2);border-radius:8px;margin-bottom:16px;font-family:'Space Mono',monospace;font-size:10px;flex-wrap:wrap">
+    <span>參考：<strong style="color:var(--m5);font-size:13px">${ref.name}</strong></span>
+    <span>指標：<strong style="color:var(--tx)">${metricLabel}</strong></span>
+    <span>基準值：<strong style="color:var(--m5)">${refVal.toLocaleString()}</strong>${metric==='bw'?' GB/s':metric==='llm'?' tok/s':''}</span>
+    <span style="color:var(--mu)">顯示 ${rows.length} 顆晶片</span>
+    ${metric==='llm'?`<span style="color:var(--mu)">（Gemma4 26B-A4B Q4 參考模型）</span>`:''}
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;padding:0 14px 8px;font-family:'Space Mono',monospace;font-size:9px;color:var(--mu)">
+    <span style="width:220px;flex-shrink:0"></span>
+    <span style="flex:1;position:relative;height:16px">
+      <span style="position:absolute;left:0">0%</span>
+      <span style="position:absolute;left:${100/scaleMax*100}%;transform:translateX(-50%);color:var(--m5);font-weight:700">M5=100%</span>
+      <span style="position:absolute;right:0">${scaleMax.toFixed(0)}%</span>
+    </span>
+    <span style="width:90px;text-align:right">${metricLabel}</span>
+    <span style="width:60px;text-align:right">vs M5</span>
+  </div>
+  <div id="m5rows">`;
+
+  rows.forEach((c,idx)=>{
+    const col=tc(c.type,c.gen);
+    const isNull=c.pct==null;
+    const barW=isNull?0:Math.min(c.pct/scaleMax*100,100);
+    const refLineW=(100/scaleMax*100);
+    const isAppleM5=(c.type==='base'||c.type==='pro'||c.type==='max'||c.type==='ultra')&&c.gen===5;
+
+    // Bar color: brighter green = faster, grey = slower, red = much slower
+    let barColor=col;
+    if(!isNull){
+      if(c.pct>=150)barColor='#34d399';
+      else if(c.pct>=110)barColor='#6ee7b7';
+      else if(c.pct>=90)barColor=col;
+      else if(c.pct>=60)barColor='#94a3b8';
+      else barColor='#ef4444';
+    }
+
+    // Data quality
+    const srcVal=srcKey?c[srcKey]:null;
+    const qBadge=srcVal==='✅'?'<span style="font-size:8px;color:#34d399">✅</span>':
+                  srcVal==='★'?'<span style="font-size:8px;color:#fbbf24">★</span>':
+                  metric==='bw'||metric==='llm'?'':
+                  '<span style="font-size:8px;color:#64748b">~</span>';
+
+    const vs=isNull?'<span style="color:var(--mu)">N/A</span>':
+      c.pct===100?'<span style="color:var(--mu)">=</span>':
+      c.pct>100?`<span style="color:#34d399">+${c.pct-100}%</span>`:
+      `<span style="color:#ef4444">${c.pct-100}%</span>`;
+
+    const rankBadge=idx<3&&!isNull?`<span style="font-size:10px">${['🥇','🥈','🥉'][idx]}</span>`:'';
+
+    html+=`<div style="display:flex;align-items:center;gap:8px;padding:5px 14px;border-radius:6px;${isAppleM5?'border:1px solid var(--m5)33;background:var(--m5)05':''};transition:background .1s" onmouseover="this.style.background='rgba(255,255,255,.03)'" onmouseout="this.style.background='${isAppleM5?'rgba(248,114,182,.05)':'transparent'}'">
+      <div style="width:220px;flex-shrink:0;display:flex;align-items:center;gap:6px;min-width:0">
+        <div style="width:7px;height:7px;border-radius:50%;background:${col};flex-shrink:0"></div>
+        <span style="font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px" title="${c.name}">${c.name}</span>
+        ${rankBadge}
+        <span style="font-size:8px;background:${col}22;color:${col};border:1px solid ${col}44;border-radius:3px;padding:0 4px;flex-shrink:0;white-space:nowrap">${platLabel(c)}</span>
+      </div>
+      <div style="flex:1;position:relative;height:18px">
+        ${isNull?`<span style="font-family:'Space Mono',monospace;font-size:9px;color:var(--mu);line-height:18px">—  無數據</span>`:`
+        <div style="position:absolute;top:4px;left:0;right:0;height:10px;background:var(--sf2);border-radius:5px;overflow:visible">
+          <div style="width:${barW}%;height:10px;background:${barColor};border-radius:5px;transition:width .4s;opacity:.85"></div>
+        </div>
+        <div style="position:absolute;top:0;left:${refLineW}%;width:2px;height:18px;background:var(--m5);border-radius:1px;opacity:.8"></div>`}
+      </div>
+      <div style="width:90px;text-align:right;font-family:'Space Mono',monospace;font-size:11px;color:var(--tx);white-space:nowrap">
+        ${isNull?'—':`${c.val.toLocaleString()}${qBadge}`}
+      </div>
+      <div style="width:60px;text-align:right;font-family:'Space Mono',monospace;font-size:11px;font-weight:700">
+        ${vs}
+      </div>
+    </div>`;
+  });
+
+  html+=`</div>
+  <div style="padding:14px;font-family:'Space Mono',monospace;font-size:9px;color:var(--mu);border-top:1px solid var(--bd);margin-top:12px;display:flex;flex-wrap:wrap;gap:10px">
+    <span>🟩 深綠 >150%</span><span>🟩 淺綠 110-150%</span><span>⬜ 原色 90-110%</span><span>🩶 灰 60-90%</span><span>🟥 紅 &lt;60%</span>
+    <span style="margin-left:auto">✅=截圖確認 ★=媒體確認 ~=估算 —=無數據</span>
+  </div>`;
+
+  document.getElementById('m5CompareBody').innerHTML=html;
+}
+</script>
+</body>
+</html>

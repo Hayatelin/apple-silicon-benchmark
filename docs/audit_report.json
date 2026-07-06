@@ -1,0 +1,351 @@
+{
+  "total_chips": 64,
+  "fields": [
+    "name",
+    "gen",
+    "type",
+    "cpuC",
+    "gpuC",
+    "noGenChart",
+    "sc",
+    "scS",
+    "mc",
+    "mcS",
+    "r23sc",
+    "r23scS",
+    "r23mc",
+    "r23mcS",
+    "snl",
+    "snlS",
+    "sb",
+    "sbS",
+    "wle",
+    "wleS",
+    "cb24g",
+    "cb24gS",
+    "bw",
+    "ram",
+    "proc",
+    "tdp",
+    "trans",
+    "tops",
+    "rel",
+    "llm",
+    "ltag",
+    "lnote",
+    "llmEff"
+  ],
+  "types": [
+    "intel",
+    "win-arm",
+    "mobile",
+    "win-intel",
+    "win-amd",
+    "gpu-nvidia",
+    "base",
+    "pro",
+    "max",
+    "ultra"
+  ],
+  "gens": [
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "coverage": {
+    "name": {
+      "filled": 64,
+      "null": 0,
+      "notPresent": 0,
+      "total": 64
+    },
+    "gen": {
+      "filled": 64,
+      "null": 0,
+      "notPresent": 0,
+      "total": 64
+    },
+    "type": {
+      "filled": 64,
+      "null": 0,
+      "notPresent": 0,
+      "total": 64
+    },
+    "cpuC": {
+      "filled": 64,
+      "null": 0,
+      "notPresent": 0,
+      "total": 64
+    },
+    "gpuC": {
+      "filled": 64,
+      "null": 0,
+      "notPresent": 0,
+      "total": 64
+    },
+    "noGenChart": {
+      "filled": 38,
+      "null": 0,
+      "notPresent": 26,
+      "total": 64
+    },
+    "sc": {
+      "filled": 46,
+      "null": 18,
+      "notPresent": 0,
+      "total": 64
+    },
+    "scS": {
+      "filled": 46,
+      "null": 18,
+      "notPresent": 0,
+      "total": 64
+    },
+    "mc": {
+      "filled": 48,
+      "null": 16,
+      "notPresent": 0,
+      "total": 64
+    },
+    "mcS": {
+      "filled": 48,
+      "null": 16,
+      "notPresent": 0,
+      "total": 64
+    },
+    "r23sc": {
+      "filled": 50,
+      "null": 14,
+      "notPresent": 0,
+      "total": 64
+    },
+    "r23scS": {
+      "filled": 50,
+      "null": 14,
+      "notPresent": 0,
+      "total": 64
+    },
+    "r23mc": {
+      "filled": 51,
+      "null": 13,
+      "notPresent": 0,
+      "total": 64
+    },
+    "r23mcS": {
+      "filled": 51,
+      "null": 13,
+      "notPresent": 0,
+      "total": 64
+    },
+    "snl": {
+      "filled": 41,
+      "null": 23,
+      "notPresent": 0,
+      "total": 64
+    },
+    "snlS": {
+      "filled": 41,
+      "null": 23,
+      "notPresent": 0,
+      "total": 64
+    },
+    "sb": {
+      "filled": 35,
+      "null": 29,
+      "notPresent": 0,
+      "total": 64
+    },
+    "sbS": {
+      "filled": 35,
+      "null": 29,
+      "notPresent": 0,
+      "total": 64
+    },
+    "wle": {
+      "filled": 39,
+      "null": 25,
+      "notPresent": 0,
+      "total": 64
+    },
+    "wleS": {
+      "filled": 39,
+      "null": 25,
+      "notPresent": 0,
+      "total": 64
+    },
+    "cb24g": {
+      "filled": 7,
+      "null": 57,
+      "notPresent": 0,
+      "total": 64
+    },
+    "cb24gS": {
+      "filled": 7,
+      "null": 57,
+      "notPresent": 0,
+      "total": 64
+    },
+    "bw": {
+      "filled": 64,
+      "null": 0,
+      "notPresent": 0,
+      "total": 64
+    },
+    "ram": {
+      "filled": 64,
+      "null": 0,
+      "notPresent": 0,
+      "total": 64
+    },
+    "proc": {
+      "filled": 64,
+      "null": 0,
+      "notPresent": 0,
+      "total": 64
+    },
+    "tdp": {
+      "filled": 64,
+      "null": 0,
+      "notPresent": 0,
+      "total": 64
+    },
+    "trans": {
+      "filled": 64,
+      "null": 0,
+      "notPresent": 0,
+      "total": 64
+    },
+    "tops": {
+      "filled": 64,
+      "null": 0,
+      "notPresent": 0,
+      "total": 64
+    },
+    "rel": {
+      "filled": 64,
+      "null": 0,
+      "notPresent": 0,
+      "total": 64
+    },
+    "llm": {
+      "filled": 64,
+      "null": 0,
+      "notPresent": 0,
+      "total": 64
+    },
+    "ltag": {
+      "filled": 64,
+      "null": 0,
+      "notPresent": 0,
+      "total": 64
+    },
+    "lnote": {
+      "filled": 64,
+      "null": 0,
+      "notPresent": 0,
+      "total": 64
+    },
+    "llmEff": {
+      "filled": 16,
+      "null": 0,
+      "notPresent": 48,
+      "total": 64
+    }
+  },
+  "schema": {
+    "name": "string|required",
+    "gen": "number|required",
+    "type": "enum:intel,win-arm,mobile,win-intel,win-amd,gpu-nvidia,base,pro,max,ultra|required",
+    "cpuC": "string|required",
+    "gpuC": "number|required",
+    "noGenChart": "boolean|optional",
+    "sc": "number|nullable",
+    "scS": "enum:n/a,★,—,~,✅|required",
+    "mc": "number|nullable",
+    "mcS": "enum:n/a,★,—,~,✅|required",
+    "r23sc": "number|nullable",
+    "r23scS": "enum:~,—,★,✅|required",
+    "r23mc": "number|nullable",
+    "r23mcS": "enum:~,★,—,✅|required",
+    "snl": "number|nullable",
+    "snlS": "enum:—,~,★,✅|required",
+    "sb": "number|nullable",
+    "sbS": "enum:—,~,★,✅|required",
+    "wle": "number|nullable",
+    "wleS": "enum:—,~,★,✅|required",
+    "cb24g": "number|nullable",
+    "cb24gS": "enum:—,★,~|required",
+    "bw": "number|required",
+    "ram": "number|required",
+    "proc": "string|required",
+    "tdp": "number|required",
+    "trans": "number|required",
+    "tops": "number|required",
+    "rel": "number|required",
+    "llm": "number|required",
+    "ltag": "enum:lx,ls,lf,lo|required",
+    "lnote": "string|required",
+    "llmEff": "number|required"
+  },
+  "confidence_fields": {
+    "scS": [
+      "n/a",
+      "★",
+      "—",
+      "~",
+      "✅"
+    ],
+    "mcS": [
+      "n/a",
+      "★",
+      "—",
+      "~",
+      "✅"
+    ],
+    "r23scS": [
+      "~",
+      "—",
+      "★",
+      "✅"
+    ],
+    "r23mcS": [
+      "~",
+      "★",
+      "—",
+      "✅"
+    ],
+    "snlS": [
+      "—",
+      "~",
+      "★",
+      "✅"
+    ],
+    "sbS": [
+      "—",
+      "~",
+      "★",
+      "✅"
+    ],
+    "wleS": [
+      "—",
+      "~",
+      "★",
+      "✅"
+    ],
+    "cb24gS": [
+      "—",
+      "★",
+      "~"
+    ]
+  },
+  "chips_sample": [
+    "i5-6267U (2016 MBP)",
+    "i5-8259U (2018 MBP)",
+    "i5-1038NG7 (2020 MBP)"
+  ]
+}
